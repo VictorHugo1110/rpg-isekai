@@ -23,7 +23,9 @@ export const newSave = () => ({
   xpConta: 0, rankIdx: 0,
   stats: { kills: 0, bosses: 0, deaths: 0 },
   missions: { day: '', list: [] },
-  opt: { fp: false, sens: 1, vol: 0.6, music: 0.35 },
+  opt: { fp: false, sens: 1, vol: 0.6, music: 0.35, cam: 'lock' },
+  look: { body: 'm', skin: 1, hair: 'curto', hairCol: 1, eye: 0, brow: 0, detail: 'none' },
+  skins: {}, // por classe: { owned: ['padrao'], cur: 'padrao' }
 });
 
 export let save = newSave();
@@ -110,6 +112,33 @@ export function canAwaken() {
   const e = EVO[n]; return { lv: e.lv, cost: e.cost, ok: save.lvl >= e.lv && save.gold >= e.cost, name: CL[save.cls].evo[n][0], sk: CL[save.cls].evo[n][1] };
 }
 export function awaken() { const a = canAwaken(); if (!a || !a.ok) return false; save.gold -= a.cost; save.awaken++; persist(); return true; }
+
+/* ---------- skins (cosméticas, guardadas por classe) ---------- */
+export function skinState(c = save.cls) {
+  if (!c) return { owned: ['padrao'], cur: 'padrao' };
+  if (!save.skins[c]) save.skins[c] = { owned: ['padrao'], cur: 'padrao' };
+  return save.skins[c];
+}
+export const curSkin = () => skinState().cur;
+export function skinStatus(sk, c = save.cls) {
+  const st = skinState(c);
+  if (sk.id === 'padrao' || st.owned.includes(sk.id)) return { ok: true };
+  if (sk.price) return { ok: false, buy: sk.price, why: `${sk.price} ouro` };
+  if (sk.stars) return save.stars >= sk.stars ? { ok: true, auto: 1 } : { ok: false, why: `Precisa de ${sk.stars}★ nesta classe` };
+  if (sk.awaken) return save.awaken >= sk.awaken ? { ok: true, auto: 1 } : { ok: false, why: 'Precisa do 1º Despertar' };
+  if (sk.fenda) return save.dung[sk.fenda] && save.dung[sk.fenda].clears ? { ok: true, auto: 1 } : { ok: false, why: 'Feche a Fenda do Abismo' };
+  return { ok: false, why: 'Bloqueada' };
+}
+export function equipSkin(sk) {
+  const st = skinState(), s = skinStatus(sk);
+  if (!s.ok) {
+    if (!s.buy || save.gold < s.buy) return false;
+    save.gold -= s.buy;
+  }
+  if (!st.owned.includes(sk.id)) st.owned.push(sk.id);
+  st.cur = sk.id; persist();
+  return true;
+}
 
 /* ---------- XP / rank ---------- */
 export function giveXp(amt) {

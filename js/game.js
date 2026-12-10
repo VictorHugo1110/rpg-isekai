@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { CL, SK, EN, DG, THEMES, TOWER_MAX, TOWER_POOLS, TOWER_BOSSES, IT, SHOP, RAR, RANKS } from './data.js';
 import * as S from './state.js';
-import { heroModel, enemyModel, humanoid, animate } from './models.js';
+import { enemyModel, humanoid, animate } from './models.js';
+import { buildAvatar, SKINS } from './avatar.js';
 import { buildHub, buildArena, makePortal, collide, label } from './world.js';
 import { C, resetCombat, makePlayer, spawnEnemy, useSkill, updateCombat, player, enemiesAlive, heal, spawnFx } from './combat.js';
 import * as U from './ui.js';
@@ -26,17 +27,17 @@ addEventListener('resize', resize); resize();
 
 /* ---------------- estado de jogo ---------------- */
 const G = {
-  mode: 'intro', world: null, p: null, model: null, yaw: Math.PI, pitch: -0.25, keys: {}, mouseDown: false,
+  mode: 'intro', world: null, p: null, model: null, yaw: Math.PI, pitch: -0.25, keys: {}, mouseDown: false, camDist: 6,
   run: null, portals: [], interact: null, boss: null, paused: false, lastSpin: null, deadT: 0, extract: [], chest: null,
 };
 window.__G = G; // depuração
 
 /* ---------------- montagem do jogador ---------------- */
+const playerModel = (skinId) => buildAvatar(S.save.look, S.save.cls || 'viajante', skinId ?? S.curSkin());
 function buildPlayer(keepHp) {
   const prev = G.p;
   if (G.model) scene.remove(G.model);
-  const c = S.cls() || CL.espadachim;
-  G.model = heroModel(c);
+  G.model = playerModel();
   scene.add(G.model);
   const s = S.stats();
   G.p = makePlayer(G.model, s, S.save.cls, S.save.lvl);
@@ -44,6 +45,41 @@ function buildPlayer(keepHp) {
   G.model.visible = !S.save.opt.fp;
 }
 function refreshStats() { const p = G.p, s = S.stats(); const hpR = p.hp / p.mhp, mpR = p.mp / p.mmp; Object.assign(p, { mhp: s.hp, mmp: s.mp, atk: s.atk, mag: s.mag, def: s.def, res: s.res, crit: s.crit, speed: s.move, lvl: S.save.lvl }); p.hp = Math.max(1, s.hp * hpR); p.mp = s.mp * mpR; }
+
+/* ---------------- prévia 3D (criador / guarda-roupa) ---------------- */
+const PV = { r: null, scene: null, cam: null, model: null, zoom: 'body', skin: null, raf: 0 };
+function openPreview(skinId) {
+  const cv = document.getElementById('preview'); if (!cv) return;
+  if (PV.r) { PV.r.dispose(); cancelAnimationFrame(PV.raf); }
+  PV.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  PV.r.setPixelRatio(Math.min(devicePixelRatio, 2)); PV.r.setSize(cv.clientWidth || 300, cv.clientHeight || 420, false);
+  PV.r.toneMapping = THREE.ACESFilmicToneMapping; PV.r.toneMappingExposure = 1.2;
+  PV.scene = new THREE.Scene();
+  PV.scene.add(new THREE.HemisphereLight(0xfff0e8, 0x3a2030, 1.5));
+  const key = new THREE.DirectionalLight(0xffe0d0, 2.2); key.position.set(1.5, 2.5, 3); PV.scene.add(key);
+  const rim = new THREE.DirectionalLight(0x8a6aff, 1.6); rim.position.set(-2, 2, -2); PV.scene.add(rim);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(0.8, 32), new THREE.MeshStandardMaterial({ color: 0x2a1a30 })); floor.rotation.x = -Math.PI / 2; PV.scene.add(floor);
+  PV.cam = new THREE.PerspectiveCamera(30, (cv.clientWidth || 300) / (cv.clientHeight || 420), 0.05, 20);
+  PV.skin = skinId ?? null;
+  rebuildPreview();
+  let t = 0;
+  const loop = () => {
+    if (!cv.isConnected) { PV.r.dispose(); PV.r = null; return; }
+    PV.raf = requestAnimationFrame(loop); t += 0.016;
+    PV.model.rotation.y = Math.sin(t * 0.6) * 0.7;
+    animate(PV.model, t, 0, 0);
+    if (PV.zoom === 'face') { PV.cam.position.set(0, 1.68, 0.75); PV.cam.lookAt(0, 1.66, 0); }
+    else { PV.cam.position.set(0, 1.1, 4.4); PV.cam.lookAt(0, 0.95, 0); }
+    PV.r.render(PV.scene, PV.cam);
+  };
+  loop();
+}
+function rebuildPreview() {
+  if (!PV.scene) return;
+  if (PV.model) PV.scene.remove(PV.model);
+  PV.model = playerModel(PV.skin ?? undefined);
+  PV.scene.add(PV.model);
+}
 
 /* ---------------- troca de cena ---------------- */
 function newScene() {
@@ -259,7 +295,7 @@ function tryExtract() {
 
 /* ---------------- ações de menu ---------------- */
 const A = {
-  closeMenu: () => U.closeMenu(),
+  closeMenu: () => { if (G.creating) return U.sys('Termine de criar seu personagem.'); U.closeMenu(); },
   spin: () => {
     initAudio();
     if (G.lastSpin) return U.sys('Aceite ou recuse a classe sorteada primeiro.');
@@ -293,6 +329,32 @@ const A = {
   sellBulk: r => { const s = S.save, list = s.inv.filter(i => i.r === r && !S.isEquipped(i.id)); if (!list.length) return U.sys('Nada dessa raridade.'); s.gold += list.reduce((a, i) => a + S.itemValue(i), 0); s.inv = s.inv.filter(i => !list.includes(i)); sfx.coin(); S.persist(); U.openMenu('market', U.marketHTML()); },
   claim: i => { const rw = S.claimMission(+i); if (rw) { sfx.coin(); U.sys(`Recompensa: ${rw.gold ? rw.gold + ' ouro ' : ''}${rw.selos ? rw.selos + ' selo' : ''}`); } U.openMenu('missions', U.missionsHTML()); },
   status: () => U.openMenu('status', U.statusHTML()),
+  look: () => { U.openMenu('look', U.lookHTML(G.creating)); openPreview(); },
+  setLook: v => {
+    const [k, val] = v.split(':');
+    S.save.look[k] = ['skin', 'hairCol', 'eye', 'brow'].includes(k) ? +val : val;
+    const zoom = PV.zoom;
+    U.openMenu('look', U.lookHTML(G.creating)); PV.zoom = zoom; openPreview();
+  },
+  pvZoom: z => { PV.zoom = z; },
+  lookDone: () => {
+    S.persist();
+    if (G.creating) {
+      G.creating = false; S.save.intro = true; S.persist(); U.closeMenu();
+      $('#hud').hidden = false; goHub();
+      U.dialog('Sistema', [`Bem-vindo, ${S.save.name}.`, 'Vá até o Altar do Destino (à sua frente) e pressione E.', 'Você tem 5 giros grátis. Pode trocar de classe entre eles — mas só fica com uma.', 'Depois disso, cada giro custa 1 Selo.'], () => lockSoon());
+      return;
+    }
+    buildPlayerAt(); U.sys('Aparência salva.'); U.closeMenu();
+  },
+  wardrobe: () => { U.openMenu('wardrobe', U.wardrobeHTML()); openPreview(); },
+  pvSkin: id => { PV.skin = id; rebuildPreview(); },
+  setSkin: id => {
+    const sk = SKINS.find(s => s.id === id);
+    if (!S.equipSkin(sk)) return U.sys('Ouro insuficiente.');
+    sfx.coin(); buildPlayerAt(); U.sys(`Skin: ${sk.n}`);
+    U.openMenu('wardrobe', U.wardrobeHTML()); openPreview();
+  },
   eqPick: sl => U.openMenu('status', U.eqPickHTML(sl)),
   eqSet: v => { const [sl, id] = v.split(':'); S.save.eq[sl] = +id || null; S.persist(); refreshStats(); U.openMenu('status', U.statusHTML()); },
   towerGo: f => { U.closeMenu(); startTower(+f, false); lockSoon(); },
@@ -358,24 +420,51 @@ document.addEventListener('change', e => {
   const o = S.save.opt;
   if (e.target.id === 'o_fp') { o.fp = e.target.value === '1'; G.model.visible = !o.fp; }
   if (e.target.id === 'o_sens') o.sens = +e.target.value;
+  if (e.target.id === 'o_cam') { o.cam = e.target.value; G.lockWarned = false; if (o.cam === 'drag' && document.pointerLockElement) document.exitPointerLock(); }
   if (e.target.id === 'o_vol' || e.target.id === 'o_mus') { o.vol = +$('#o_vol').value; o.music = +$('#o_mus').value; setVolumes(o.vol, o.music); }
   S.persist();
 });
+/* ---- câmera: 3 formas de girar ----
+   1) Travar o mouse (clique na tela)  2) Segurar o botão direito e arrastar  3) Setas do teclado */
+const dragMode = () => S.save.opt.cam === 'drag';
+function tryLock() {
+  if (dragMode() || document.pointerLockElement) return;
+  try {
+    const r = canvas.requestPointerLock();
+    if (r && r.catch) r.catch(lockFailed);
+  } catch (err) { lockFailed(); }
+}
+function lockFailed() {
+  if (G.lockWarned) return;
+  G.lockWarned = true;
+  U.sys('O navegador não deixou travar o mouse. Segure o botão DIREITO e arraste para girar a câmera (ou use as setas).', 'big');
+  updateHint();
+}
+document.addEventListener('pointerlockerror', lockFailed);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('wheel', e => { e.preventDefault(); G.camDist = S.clamp(G.camDist + Math.sign(e.deltaY) * 0.6, 2.4, 11); }, { passive: false });
 canvas.addEventListener('mousedown', e => {
   if (G.mode === 'intro' || U.ui.open || U.inDialog()) return;
   initAudio();
-  if (!document.pointerLockElement) { canvas.requestPointerLock(); return; }
-  if (e.button === 0) G.mouseDown = true;
+  if (e.button === 2) { G.drag = true; e.preventDefault(); updateHint(); return; }
+  if (e.button === 0) {
+    if (!document.pointerLockElement && !dragMode() && !G.lockWarned) { tryLock(); return; }
+    G.mouseDown = true;
+  }
 });
-addEventListener('mouseup', e => { if (e.button === 0) G.mouseDown = false; });
-document.addEventListener('pointerlockchange', () => {
-  $('#clickhint').hidden = !!document.pointerLockElement || G.mode === 'intro' || !!U.ui.open || U.inDialog() || !$('#death').hidden;
-  if (!document.pointerLockElement) G.mouseDown = false;
-});
-function lockSoon() { $('#clickhint').hidden = false; }
+addEventListener('mouseup', e => { if (e.button === 0) G.mouseDown = false; if (e.button === 2) G.drag = false; });
+function updateHint() {
+  const busy = G.mode === 'intro' || !!U.ui.open || U.inDialog() || !$('#death').hidden;
+  const free = !!document.pointerLockElement || dragMode() || G.lockWarned || G.dragged;
+  $('#clickhint').hidden = busy || free;
+}
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) G.mouseDown = false; updateHint(); });
+function lockSoon() { updateHint(); }
 addEventListener('mousemove', e => {
-  if (document.pointerLockElement !== canvas) return;
-  const k = 0.0022 * S.save.opt.sens;
+  const locked = document.pointerLockElement === canvas;
+  if (!locked && !G.drag) return;
+  if (G.drag) G.dragged = true;
+  const k = 0.0022 * S.save.opt.sens * (locked ? 1 : 1.6);
   G.yaw -= e.movementX * k;
   G.pitch = S.clamp(G.pitch - e.movementY * k, -1.2, 0.9);
 });
@@ -383,10 +472,11 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   const k = e.key.toLowerCase();
   if (U.inDialog()) { if (k === 'enter' || k === ' ' || k === 'e') { U.dialogNext(); e.preventDefault(); } return; }
-  if (k === 'escape') { if (U.ui.open) U.closeMenu(); else if (G.mode !== 'intro') U.openMenu('pause', U.settingsHTML()); return; }
+  if (k === 'escape') { if (G.creating) return; if (U.ui.open) U.closeMenu(); else if (G.mode !== 'intro') U.openMenu('pause', U.settingsHTML()); return; }
   if (k === 'tab' || k === 'c') { e.preventDefault(); if (G.mode === 'intro') return; if (U.ui.open === 'status') U.closeMenu(); else A.status(); return; }
   if (U.ui.open || G.mode === 'intro') return;
   G.keys[k] = true;
+  if (k.startsWith('arrow')) e.preventDefault();
   if (k === ' ') { e.preventDefault(); if (G.p.pos.y <= 0.001) { G.p.vy = 7; sfx.jump(); } }
   if (k === 'v') { S.save.opt.fp = !S.save.opt.fp; G.model.visible = !S.save.opt.fp; S.persist(); U.sys(S.save.opt.fp ? 'Câmera: 1ª pessoa' : 'Câmera: 3ª pessoa'); }
   if (k === 'e') interact();
@@ -434,10 +524,10 @@ function quickItem(k) {
 function moveVec() {
   const f = camForward(), r = new THREE.Vector3(-f.z, 0, f.x);
   const v = new THREE.Vector3();
-  if (G.keys.w || G.keys.arrowup) v.add(f);
-  if (G.keys.s || G.keys.arrowdown) v.sub(f);
-  if (G.keys.d || G.keys.arrowright) v.add(r);
-  if (G.keys.a || G.keys.arrowleft) v.sub(r);
+  if (G.keys.w) v.add(f);
+  if (G.keys.s) v.sub(f);
+  if (G.keys.d) v.add(r);
+  if (G.keys.a) v.sub(r);
   return v;
 }
 
@@ -450,10 +540,9 @@ function showIntro() {
   $('#hud').hidden = true;
   $('#introForm').addEventListener('submit', e => {
     e.preventDefault(); initAudio();
-    S.save.name = $('#pname').value.trim() || 'Viajante'; S.save.intro = true; S.persist();
-    $('#intro').hidden = true; $('#hud').hidden = false;
-    goHub();
-    U.dialog('Sistema', [`Bem-vindo, ${S.save.name}.`, 'Vá até o Altar do Destino (à sua frente) e pressione E.', 'Você tem 5 giros grátis. Pode trocar de classe entre eles — mas só fica com uma.', 'Depois disso, cada giro custa 1 Selo.'], () => lockSoon());
+    S.save.name = $('#pname').value.trim() || 'Viajante'; S.persist();
+    $('#intro').hidden = true;
+    G.creating = true; A.look(); // próximo passo: criador de personagem
   });
 }
 
@@ -466,6 +555,12 @@ function frame() {
   t += dt;
   const paused = !!U.ui.open || U.inDialog() || G.mode === 'intro';
   const p = G.p;
+  if (!paused) { // setas giram a câmera
+    if (G.keys.arrowleft) G.yaw += 2.4 * dt * S.save.opt.sens;
+    if (G.keys.arrowright) G.yaw -= 2.4 * dt * S.save.opt.sens;
+    if (G.keys.arrowup) G.pitch = S.clamp(G.pitch + 1.5 * dt, -1.2, 0.9);
+    if (G.keys.arrowdown) G.pitch = S.clamp(G.pitch - 1.5 * dt, -1.2, 0.9);
+  }
   if (!paused && p) {
     if (p.alive) {
       // movimento
@@ -482,7 +577,7 @@ function frame() {
       if (S.save.opt.fp || p.attackT > 0.05) { if (S.save.opt.fp) p.yaw = G.yaw; }
       p.vy -= 20 * dt; p.pos.y = Math.max(0, p.pos.y + p.vy * dt); if (p.pos.y <= 0) p.vy = 0;
       collide(p.pos, G.world, 0.5);
-      if (G.mouseDown && document.pointerLockElement) basicAttack();
+      if (G.mouseDown) basicAttack();
     }
     if (G.mode === 'arena' || G.mode === 'hub') updateCombat(dt);
     // morte
@@ -519,7 +614,7 @@ function frame() {
       camera.position.copy(head).add(new THREE.Vector3(Math.sin(G.yaw) * 0.25, 0.05, Math.cos(G.yaw) * 0.25));
       camera.lookAt(head.clone().add(new THREE.Vector3(Math.sin(G.yaw) * Math.cos(G.pitch), Math.sin(G.pitch), Math.cos(G.yaw) * Math.cos(G.pitch)).multiplyScalar(10)));
     } else {
-      const dist = 7.5, back = new THREE.Vector3(-Math.sin(G.yaw) * Math.cos(G.pitch), -Math.sin(G.pitch), -Math.cos(G.yaw) * Math.cos(G.pitch));
+      const dist = G.camDist, back = new THREE.Vector3(-Math.sin(G.yaw) * Math.cos(G.pitch), -Math.sin(G.pitch), -Math.cos(G.yaw) * Math.cos(G.pitch));
       const side = new THREE.Vector3(-Math.cos(G.yaw), 0, Math.sin(G.yaw)).multiplyScalar(1.15);
       head.y += 0.35;
       const target = head.clone().add(side);
@@ -538,7 +633,8 @@ function frame() {
     const ctx = G.mode === 'hub' ? 'Cidadela de Grimvale' : G.run ? (G.run.type === 'tower' ? `Torre — Andar ${G.run.floor}` : `${DG.find(d => d.id === G.run.id).n} — sala ${G.run.step + 1}`) : '';
     U.renderHud(p, S.skills(), ctx);
     U.bossBar(G.boss);
-    $('#reticle').hidden = !document.pointerLockElement;
+    $('#reticle').hidden = !(document.pointerLockElement || dragMode() || G.lockWarned) || paused;
+    updateHint();
   }
 }
 

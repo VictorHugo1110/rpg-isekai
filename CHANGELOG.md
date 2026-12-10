@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3.0 — personagens e câmera
+
+- **Câmera**: além de travar o mouse, agora gira segurando o **botão direito** e pelas **setas**; zoom na **roda do mouse**; aviso automático se o navegador bloquear o travamento; opção no menu de pausa.
+- **Novo corpo do personagem**: proporções humanas, cotovelos e joelhos, respiração e animação de golpe.
+- **Rostos detalhados** pintados por código: íris com brilho, pálpebras, cílios, sobrancelhas, nariz, lábios, blush e queixo afinado.
+- **Criador de personagem** (após o nome) e menu **Aparência** a qualquer momento.
+- **Roupas próprias para cada uma das 20 classes** (armaduras, robes, sobretudos, capuzes, chapéus, coroas, máscaras, capas).
+- **Guarda-roupa** com 5 skins por classe e prévia 3D girando.
+
 ## v0.2.0 — base 3D de ação
 
 - Jogo refeito em **3D** (Three.js) com câmera em **3ª pessoa** e opção de **1ª pessoa** (tecla V).

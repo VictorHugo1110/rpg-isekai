@@ -4,6 +4,7 @@
    ========================================================== */
 import { SK, ST, CL, RAR, RAR_ORDER, IT, SHOP, EQ, MISSIONS, RANKS, TITLE } from './data.js';
 import * as S from './state.js';
+import * as A_ from './avatar.js';
 
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -175,6 +176,7 @@ export function statusHTML() {
     return `<button class="eqs" data-a="eqPick" data-v="${sl}"><span class="lbl">${EQ[sl].n}</span>${it ? `${rarTag(it.r)} ${esc(it.n)}<small>${S.itemStatText(it)}</small>` : '<i>vazio</i>'}</button>`;
   }).join('');
   return `<h2>Janela de Status</h2>
+    <div class="row wrap"><button class="btn sm" data-a="look">Aparência</button><button class="btn sm" data-a="wardrobe">Guarda-roupa</button></div>
     <div class="statusw">
       <div><span>Nome</span><b>${esc(s.name)}</b></div>
       <div><span>Classe</span><b>${c ? rarTag(c.r) + ' ' + esc(S.className()) + ' ' + '★'.repeat(s.stars) : '—'}</b></div>
@@ -204,12 +206,13 @@ export function settingsHTML() {
   return `<h2>Pausado</h2>
     <div class="row wrap"><button class="btn red big" data-a="closeMenu">Continuar</button><button class="btn" data-a="status">Status</button></div>
     <h3>Controles</h3>
-    <table class="keys"><tr><td>WASD</td><td>Mover</td></tr><tr><td>Mouse</td><td>Olhar / mirar</td></tr><tr><td>Clique esquerdo</td><td>Ataque básico</td></tr>
+    <table class="keys"><tr><td>WASD</td><td>Mover</td></tr><tr><td>Mouse</td><td>Girar a câmera (com o mouse travado)</td></tr><tr><td>Botão direito + arrastar</td><td>Girar a câmera (sempre funciona)</td></tr><tr><td>Setas ← → ↑ ↓</td><td>Girar a câmera pelo teclado</td></tr><tr><td>Roda do mouse</td><td>Aproximar / afastar a câmera</td></tr><tr><td>Clique esquerdo</td><td>Ataque básico</td></tr>
       <tr><td>1 – 6</td><td>Habilidades</td></tr><tr><td>Shift</td><td>Esquiva (rolamento)</td></tr><tr><td>Espaço</td><td>Pular</td></tr>
       <tr><td>V</td><td>Trocar 3ª / 1ª pessoa</td></tr><tr><td>E</td><td>Interagir</td></tr><tr><td>F</td><td>Extrair sombra (Monarca)</td></tr>
       <tr><td>Q / Z</td><td>Poção / Éter</td></tr><tr><td>Tab ou C</td><td>Status</td></tr><tr><td>Esc</td><td>Pausar</td></tr></table>
     <h3>Opções</h3>
     <label class="opt">Câmera <select id="o_fp"><option value="0" ${!o.fp ? 'selected' : ''}>3ª pessoa</option><option value="1" ${o.fp ? 'selected' : ''}>1ª pessoa</option></select></label>
+    <label class="opt">Controle da câmera <select id="o_cam"><option value="lock" ${o.cam !== 'drag' ? 'selected' : ''}>Travar o mouse (clique na tela)</option><option value="drag" ${o.cam === 'drag' ? 'selected' : ''}>Arrastar com o botão direito</option></select></label>
     <label class="opt">Sensibilidade do mouse <input id="o_sens" type="range" min="0.3" max="2.5" step="0.1" value="${o.sens}"></label>
     <label class="opt">Efeitos <input id="o_vol" type="range" min="0" max="1" step="0.05" value="${o.vol}"></label>
     <label class="opt">Música <input id="o_mus" type="range" min="0" max="1" step="0.05" value="${o.music}"></label>
@@ -217,6 +220,46 @@ export function settingsHTML() {
     <p class="small">Salvo automaticamente neste navegador.</p>
     <div class="row wrap"><button class="btn sm" data-a="copySave">Copiar backup</button><button class="btn sm" data-a="importSave">Importar backup</button><button class="btn sm danger" data-a="resetSave">Apagar progresso</button><a class="btn sm ghost" href="classic/">Versão clássica (2D)</a></div>
     <textarea id="saveIO" rows="3" placeholder="Cole aqui um backup para importar"></textarea>`;
+}
+
+/* ---------- aparência e guarda-roupa ---------- */
+export function lookHTML(first) {
+  const L = S.save.look;
+  const opts = (key, list, cur, fmtFn) => `<div class="opts">${list.map((v, i) => `<button class="ob ${String(cur) === String(v.k ?? i) ? 'on' : ''}" data-a="setLook" data-v="${key}:${v.k ?? i}" ${v.sw ? `style="--sw:${v.sw}"` : ''} title="${esc(v.n || '')}">${fmtFn ? fmtFn(v, i) : esc(v.n)}</button>`).join('')}</div>`;
+  const hexc = n => '#' + n.toString(16).padStart(6, '0');
+  return `<h2>${first ? 'Crie seu personagem' : 'Aparência'}</h2>
+    <div class="creator">
+      <div class="pv"><canvas id="preview" width="300" height="420"></canvas>
+        <div class="row"><button class="btn sm" data-a="pvZoom" data-v="body">Corpo</button><button class="btn sm" data-a="pvZoom" data-v="face">Rosto</button></div></div>
+      <div class="copts">
+        <h3>Corpo</h3>${opts('body', [{ k: 'm', n: 'Masculino' }, { k: 'f', n: 'Feminino' }], L.body)}
+        <h3>Tom de pele</h3>${opts('skin', A_.SKIN_TONES.map(c => ({ sw: hexc(c) })), L.skin, () => '')}
+        <h3>Cabelo</h3>${opts('hair', Object.entries(A_.HAIR_STYLES).map(([k, n]) => ({ k, n })), L.hair)}
+        <h3>Cor do cabelo</h3>${opts('hairCol', A_.HAIR_COLS.map(c => ({ sw: hexc(c) })), L.hairCol, () => '')}
+        <h3>Olhos</h3>${opts('eye', A_.EYE_COLS.map(c => ({ sw: c })), L.eye, () => '')}
+        <h3>Sobrancelhas</h3>${opts('brow', A_.BROWS.map(n => ({ n })), L.brow)}
+        <h3>Detalhe</h3>${opts('detail', Object.entries(A_.DETAILS).map(([k, n]) => ({ k, n })), L.detail)}
+        <p class="small">A roupa vem da sua classe e da skin escolhida no Guarda-roupa. Algumas classes mudam olhos, cabelo ou rosto (ex.: Rei Feiticeiro, Dhampir).</p>
+      </div>
+    </div>
+    <div class="row wrap"><button class="btn red big" data-a="lookDone">${first ? 'Despertar neste corpo' : 'Salvar'}</button>${first ? '' : '<button class="btn" data-a="wardrobe">Guarda-roupa</button>'}</div>`;
+}
+export function wardrobeHTML() {
+  const c = S.cls();
+  if (!c) return `<h2>Guarda-roupa</h2><p>Você precisa de uma classe para usar skins. Vá ao Altar do Destino.</p><div class="row"><button class="btn" data-a="look">Aparência</button></div>`;
+  const st = S.skinState();
+  return `<h2>Guarda-roupa — ${esc(S.className())}</h2>
+    <div class="creator">
+      <div class="pv"><canvas id="preview" width="300" height="420"></canvas></div>
+      <div class="copts"><div class="ilist">${A_.SKINS.map(sk => {
+        const s = S.skinStatus(sk), on = st.cur === sk.id;
+        return `<div class="irow skin ${on ? 'on' : ''}"><b>${esc(sk.n)}</b><small>${esc(sk.d)}</small>
+          <button class="btn sm ghost" data-a="pvSkin" data-v="${sk.id}">Ver</button>
+          ${on ? '<button class="btn sm" disabled>Em uso</button>' : s.ok ? `<button class="btn sm red" data-a="setSkin" data-v="${sk.id}">Usar</button>` : s.buy ? `<button class="btn sm gold" data-a="setSkin" data-v="${sk.id}" ${S.save.gold >= s.buy ? '' : 'disabled'}>Comprar ${fmt(s.buy)}</button>` : `<button class="btn sm" disabled>${esc(s.why)}</button>`}</div>`;
+      }).join('')}</div>
+      <p class="small">Skins são só visuais e ficam guardadas por classe.</p></div>
+    </div>
+    <div class="row"><button class="btn" data-a="look">Aparência</button><button class="btn" data-a="status">Status</button></div>`;
 }
 
 /* ---------- diálogo ---------- */

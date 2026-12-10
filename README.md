@@ -13,7 +13,10 @@ Inspirado no clima de animes isekai (sistema de "Jogador", invocação, monarca 
 | Tecla | Ação |
 |---|---|
 | WASD | Mover |
-| Mouse | Olhar / mirar (clique na tela para capturar o mouse) |
+| Mouse | Olhar / mirar (clique na tela para travar o mouse) |
+| Botão direito + arrastar | Girar a câmera sem travar o mouse |
+| Setas | Girar a câmera pelo teclado |
+| Roda do mouse | Aproximar / afastar a câmera |
 | Clique esquerdo | Ataque básico (segure para repetir) |
 | 1 – 4 | Habilidades da classe (liberadas nos níveis 1, 3, 6 e 10) |
 | 5 / 6 | Habilidades do 1º e 2º Despertar |
@@ -30,6 +33,8 @@ Inspirado no clima de animes isekai (sistema de "Jogador", invocação, monarca 
 
 | Sistema | Resumo |
 |---|---|
+| **Criador de personagem** | Corpo, tom de pele, cabelo (6 estilos), cor do cabelo, olhos, sobrancelhas e detalhes (cicatriz, sardas, pinta, pintura de guerra). Rosto pintado com íris, cílios, nariz e boca. |
+| **Skins** | Cada classe tem roupa própria e 5 skins: Padrão, Carmesim (ouro), Sombra (3★), Celestial (1º Despertar) e Abissal (fechar o Abismo). |
 | **Classe única** | Você tem só uma classe. Trocar = perder a anterior (estrelas, despertares e bônus). Sortear a mesma classe dá +1★ (até 5★). O nível do personagem é mantido. |
 | **Altar do Destino** | 5 giros grátis no começo (o 5º garante pelo menos Raro). Depois, cada giro custa 1 Selo. Épico garantido a cada 10, Lendário em 60. |
 | **20 classes** | C: Espadachim, Arqueiro, Aprendiz Arcano, Clérigo, Ladino · B: Guardião do Escudo, Caçador da Noite, Monge, Bardo, **Ninja** · A: Cavaleiro Rúnico, Alquimista, Lâmina Sombria, **Paladino**, **Domador de Dragões** · S: Monarca das Sombras, Devorador Primordial, Rei Feiticeiro · SS: Príncipe Dhampir |
@@ -62,7 +67,8 @@ index.html        página do jogo (Three.js 0.170 via CDN)
 css/game.css      HUD e menus
 js/data.js        conteúdo: classes, habilidades, inimigos, chefes, fendas, missões
 js/state.js       save, atributos, XP, classe única, sorteio, itens, missões
-js/models.js      modelos 3D "blocados" e animação
+js/avatar.js      personagem do jogador: corpo articulado, rosto, cabelos, roupas e skins
+js/models.js      monstros e invocações (estilo blocado), armas e animação
 js/world.js       Cidadela, arenas temáticas, portais, colisão
 js/combat.js      motor de combate em tempo real e IA
 js/ui.js          HUD, números de dano, menus, diálogos

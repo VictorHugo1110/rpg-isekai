@@ -81,17 +81,22 @@ function addHat(head, o) {
 
 function addWeapon(armR, armL, o) {
   const hand = pivot(0, -0.7, 0.05); armR.add(hand);
+  const off = pivot(0, -0.7, 0.05); armL.add(off);
+  attachWeapon(hand, off, o, { shieldAt: [-0.12, 0.25, 0.13] });
+}
+/* Arma na mão direita (hand) e, se houver, item na esquerda (off). Usado pelos dois tipos de corpo. */
+export function attachWeapon(hand, off, o, opt = {}) {
   const steel = mat(0xdfe7ee, { metalness: 0.6, roughness: 0.3 }), wood = mat(0x7a4f2a), gold = mat(0xe0b84a, { metalness: 0.6, roughness: 0.4 });
   const glow = o.glow ? glowMat(o.glow) : steel;
   switch (o.wpn) {
     case 'sword': hand.add(at(box(0.07, 0.07, 1.1, o.glow ? glow : steel), 0, 0, 0.6)); hand.add(at(box(0.3, 0.06, 0.06, gold), 0, 0, 0.06)); break;
     case 'dagger': hand.add(at(box(0.05, 0.05, 0.45, steel), 0, 0, 0.28));
-      if (o.dual) { const h2 = pivot(0, -0.7, 0.05); armL.add(h2); h2.add(at(box(0.05, 0.05, 0.45, steel), 0, 0, 0.28)); } break;
+      if (o.dual) off.add(at(box(0.05, 0.05, 0.45, steel), 0, 0, 0.28)); break;
     case 'staff': hand.add(at(box(0.07, 1.6, 0.07, wood), 0, 0.3, 0)); { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 0), glow); hand.add(at(s, 0, 1.15, 0)); } break;
     case 'bow': { const b = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035, 4, 10, Math.PI), wood); b.rotation.set(0, Math.PI / 2, Math.PI / 2); hand.add(at(b, 0, 0, 0.1)); } break;
-    case 'shield': { const sh = pivot(-0.12, -0.45, 0.18); armL.add(sh); sh.add(box(0.12, 0.8, 0.62, mat(o.glow ?? 0x7ec46a, { metalness: 0.4 }))); sh.add(at(box(0.14, 0.24, 0.24, gold), 0.02, 0, 0)); } break;
+    case 'shield': { const sa = opt.shieldAt || [-0.1, 0.15, 0.1]; const sh = pivot(sa[0], sa[1], sa[2]); off.add(sh); if (opt.shieldScale) sh.scale.setScalar(opt.shieldScale); sh.add(box(0.12, 0.8, 0.62, mat(o.glow ?? 0x7ec46a, { metalness: 0.4 }))); sh.add(at(box(0.14, 0.24, 0.24, gold), 0.02, 0, 0)); } break;
     case 'whip': hand.add(at(box(0.05, 0.05, 0.3, wood), 0, 0, 0.15)); for (let i = 0; i < 5; i++) hand.add(at(box(0.04, 0.04, 0.22, mat(0x9a7a4a)), 0, -0.05 * i, 0.4 + i * 0.2)); break;
-    case 'fists': hand.add(at(box(0.2, 0.16, 0.2, gold), 0, 0.02, 0)); { const h2 = pivot(0, -0.68, 0); armL.add(h2); h2.add(box(0.2, 0.16, 0.2, gold)); } break;
+    case 'fists': hand.add(at(box(0.16, 0.13, 0.16, gold), 0, 0.02, 0)); off.add(at(box(0.16, 0.13, 0.16, gold), 0, 0.02, 0)); break;
     case 'lute': hand.add(at(box(0.35, 0.45, 0.12, wood), 0, -0.05, 0.2)); hand.add(at(box(0.06, 0.06, 0.5, wood), 0, 0.15, 0.55)); break;
     case 'flask': hand.add(at(new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 0), glow), 0, 0, 0.1)); break;
     case 'hammer': hand.add(at(box(0.07, 0.07, 1.0, wood), 0, 0, 0.5)); hand.add(at(box(0.3, 0.3, 0.45, o.glow ? glow : steel), 0, 0, 1.0)); break;
@@ -234,6 +239,7 @@ export function summonModel(def) {
 /* ---------------- animação ---------------- */
 export function animate(model, t, moveAmt, attackT) {
   const u = model.userData;
+  if (u.anim) return u.anim(model, t, moveAmt, attackT); // corpos novos (avatar.js) trazem a própria animação
   const sw = Math.sin(t * 10) * 0.7 * moveAmt;
   if (u.kind === 'humanoid') {
     u.legL.rotation.x = sw; u.legR.rotation.x = -sw;
