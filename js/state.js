@@ -24,7 +24,7 @@ export const newSave = () => ({
   stats: { kills: 0, bosses: 0, deaths: 0 },
   missions: { day: '', list: [] },
   opt: { fp: false, sens: 1, vol: 0.6, music: 0.35, cam: 'lock', gfx: 'medio' },
-  look: { body: 'm', skin: 1, hair: 'curto', hairCol: 1, eye: 0, brow: 0, detail: 'none' },
+  look: { race: 'humano', body: 'm', skin: 1, hair: 'curto', hairCol: 1, eye: 0, eyeGlow: false, brow: 0, detail: 'none' },
   outfit: null, // roupa escolhida livremente (null = conjunto sugerido pela classe)
 });
 

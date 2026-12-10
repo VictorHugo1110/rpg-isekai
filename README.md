@@ -33,8 +33,8 @@ Inspirado no clima de animes isekai (sistema de "Jogador", invocação, monarca 
 
 | Sistema | Resumo |
 |---|---|
-| **Criador de personagem** | Corpo, tom de pele, cabelo (6 estilos), cor do cabelo, olhos, sobrancelhas e detalhes (cicatriz, sardas, pinta, pintura de guerra). Rosto pintado com íris, cílios, nariz e boca. |
-| **Guarda-roupa livre** | O jogador escolhe cada peça: tronco (9 opções), cabeça (12), capa (curta/longa) e acessórios, além das cores de cada parte e paletas prontas. A roupa da classe é só uma sugestão. Tudo liberado por enquanto (loja virá depois). |
+| **Criação de personagem** | Abas Raça · Rosto · Cabelo · Roupa com prévia 360° (arraste para girar). **6 raças** só visuais: Humano, Elfo (orelhas pontudas), Demônio (chifres + olhos brilhantes), Vampiro (pálido + presas), Fera (orelhas de lobo + cauda), Slime (pele gelatinosa brilhante). 8 cabelos com brilho de fios, olhos com íris detalhada e opção de brilho. Botão **Mudar Visual** no HUD, no Status e na pausa. |
+| **Roupa livre** | Modelo e cor de camisa/armadura (9), calça (4: reta, couro, larga, saia) e capa (5: curta, longa, rasgada, manto com pele), mais cabeça e acessórios. A roupa da classe é só uma sugestão. Tudo liberado (sem loja por enquanto). |
 | **Qualidade gráfica** | Baixa / Média / Alta no menu de pausa, para rodar bem em PCs fracos. |
 | **Classe única** | Você tem só uma classe. Trocar = perder a anterior (estrelas, despertares e bônus). Sortear a mesma classe dá +1★ (até 5★). O nível do personagem é mantido. |
 | **Altar do Destino** | 5 giros grátis no começo (o 5º garante pelo menos Raro). Depois, cada giro custa 1 Selo. Épico garantido a cada 10, Lendário em 60. |

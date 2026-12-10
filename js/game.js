@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { CL, SK, EN, DG, THEMES, TOWER_MAX, TOWER_POOLS, TOWER_BOSSES, IT, SHOP, RAR, RANKS } from './data.js';
 import * as S from './state.js';
 import { enemyModel, humanoid, animate } from './models.js';
-import { buildAvatar, SKINS, defaultOutfit } from './avatar.js';
+import { buildAvatar, SKINS, RACES, defaultOutfit } from './avatar.js';
 import { buildHub, buildArena, makePortal, collide, label, GFX } from './world.js';
 import { C, resetCombat, makePlayer, spawnEnemy, useSkill, updateCombat, player, enemiesAlive, heal, spawnFx } from './combat.js';
 import * as U from './ui.js';
@@ -39,15 +39,7 @@ const G = {
 window.__G = G; // depuração
 
 /* ---------------- montagem do jogador ---------------- */
-const playerModel = (outfit) => buildAvatar(S.save.look, S.save.cls || 'viajante', outfit ?? S.save.outfit);
-const W = { o: null, tab: 'pecas', slot: 'main' };
-function openWardrobe() {
-  const zoom = PV.zoom;
-  U.openMenu('wardrobe', U.wardrobeHTML(W.o, W.tab, W.slot));
-  PV.zoom = zoom; openPreview(W.o);
-  const pick = document.getElementById('wPick');
-  if (pick) pick.addEventListener('input', e => { W.o.c[W.slot] = parseInt(e.target.value.slice(1), 16); rebuildPreview(); });
-}
+const playerModel = (look, outfit) => buildAvatar(look ?? S.save.look, S.save.cls || 'viajante', outfit ?? S.save.outfit);
 function buildPlayer(keepHp) {
   const prev = G.p;
   if (G.model) scene.remove(G.model);
@@ -60,30 +52,48 @@ function buildPlayer(keepHp) {
 }
 function refreshStats() { const p = G.p, s = S.stats(); const hpR = p.hp / p.mhp, mpR = p.mp / p.mmp; Object.assign(p, { mhp: s.hp, mmp: s.mp, atk: s.atk, mag: s.mag, def: s.def, res: s.res, crit: s.crit, speed: s.move, lvl: S.save.lvl }); p.hp = Math.max(1, s.hp * hpR); p.mp = s.mp * mpR; }
 
-/* ---------------- prévia 3D (criador / guarda-roupa) ---------------- */
-const PV = { r: null, scene: null, cam: null, model: null, zoom: 'body', skin: null, raf: 0 };
-function openPreview(skinId) {
+/* ---------------- prévia 3D da criação (360°, arrastar para girar) ----------------
+   Um único renderizador fica vivo enquanto a tela está aberta; trocar opções só remonta o boneco. */
+const PV = { r: null, scene: null, cam: null, model: null, zoom: 'body', rot: 0, auto: true, drag: null, raf: 0, cv: null };
+function openPreview() {
   const cv = document.getElementById('preview'); if (!cv) return;
-  if (PV.r) { PV.r.dispose(); cancelAnimationFrame(PV.raf); }
+  if (PV.cv === cv && PV.r) { rebuildPreview(); return; }
+  if (PV.r) { cancelAnimationFrame(PV.raf); PV.r.dispose(); }
+  PV.cv = cv;
   PV.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-  PV.r.setPixelRatio(Math.min(devicePixelRatio, 2)); PV.r.setSize(cv.clientWidth || 300, cv.clientHeight || 420, false);
-  PV.r.toneMapping = THREE.ACESFilmicToneMapping; PV.r.toneMappingExposure = 1.2;
-  PV.scene = new THREE.Scene();
-  PV.scene.add(new THREE.HemisphereLight(0xfff0e8, 0x3a2030, 1.5));
-  const key = new THREE.DirectionalLight(0xffe0d0, 2.2); key.position.set(1.5, 2.5, 3); PV.scene.add(key);
-  const rim = new THREE.DirectionalLight(0x8a6aff, 1.6); rim.position.set(-2, 2, -2); PV.scene.add(rim);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(0.8, 32), new THREE.MeshStandardMaterial({ color: 0x2a1a30 })); floor.rotation.x = -Math.PI / 2; PV.scene.add(floor);
-  PV.cam = new THREE.PerspectiveCamera(30, (cv.clientWidth || 300) / (cv.clientHeight || 420), 0.05, 20);
-  PV.skin = skinId ?? null;
+  PV.r.setPixelRatio(Math.min(devicePixelRatio, 2)); PV.r.setSize(cv.clientWidth || 320, cv.clientHeight || 460, false);
+  PV.r.toneMapping = THREE.ACESFilmicToneMapping; PV.r.toneMappingExposure = 1.15; PV.r.outputColorSpace = THREE.SRGBColorSpace;
+  const sc = PV.scene = new THREE.Scene();
+  // iluminação de estúdio: luz principal quente, preenchimento frio, contraluz violeta e luz de chão
+  sc.add(new THREE.HemisphereLight(0xffeee6, 0x2a1830, 0.9));
+  const key = new THREE.DirectionalLight(0xffe2cc, 2.6); key.position.set(2, 3, 3); sc.add(key);
+  const fill = new THREE.DirectionalLight(0x9ab8ff, 0.9); fill.position.set(-3, 1.5, 2); sc.add(fill);
+  const rim = new THREE.DirectionalLight(0xb48aff, 2.4); rim.position.set(-1.5, 2.5, -3); sc.add(rim);
+  const bounce = new THREE.PointLight(0xff8a6a, 0.8, 4); bounce.position.set(0, 0.2, 1); sc.add(bounce);
+  // pedestal com sombra suave (textura radial: mais leve que sombra em tempo real)
+  const sh = document.createElement('canvas'); sh.width = sh.height = 128; const g = sh.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.y = 0.005; sc.add(blob);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.82, 0.08, 48), new THREE.MeshStandardMaterial({ color: 0x241628, roughness: 0.6, metalness: 0.2 })); ped.position.y = -0.04; sc.add(ped);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.012, 6, 64), new THREE.MeshBasicMaterial({ color: 0x4fc3ff })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.001; sc.add(ring);
+  PV.cam = new THREE.PerspectiveCamera(28, (cv.clientWidth || 320) / (cv.clientHeight || 460), 0.05, 20);
+  PV.cam.position.set(0, PV.zoom === 'face' ? 1.68 : 1.05, PV.zoom === 'face' ? 0.8 : 4.6);
+  // arrastar para girar
+  cv.onpointerdown = e => { PV.drag = { x: e.clientX, rot: PV.rot }; PV.auto = false; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (PV.drag) PV.rot = PV.drag.rot + (e.clientX - PV.drag.x) * 0.012; };
+  cv.onpointerup = () => { PV.drag = null; };
   rebuildPreview();
-  let t = 0;
+  let t = 0, last = performance.now();
   const loop = () => {
-    if (!cv.isConnected) { PV.r.dispose(); PV.r = null; return; }
-    PV.raf = requestAnimationFrame(loop); t += 0.016;
-    PV.model.rotation.y = Math.sin(t * 0.6) * 0.7;
+    if (!cv.isConnected) { PV.r.dispose(); PV.r = null; PV.cv = null; return; }
+    PV.raf = requestAnimationFrame(loop);
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    if (PV.auto) PV.rot += dt * 0.7;
+    PV.model.rotation.y = PV.rot;
     animate(PV.model, t, 0, 0);
-    if (PV.zoom === 'face') { PV.cam.position.set(0, 1.68, 0.75); PV.cam.lookAt(0, 1.66, 0); }
-    else { PV.cam.position.set(0, 1.1, 4.4); PV.cam.lookAt(0, 0.95, 0); }
+    const fz = PV.zoom === 'face';
+    PV.cam.position.lerp(new THREE.Vector3(0, fz ? 1.68 : 1.05, fz ? 0.8 : 4.6), 0.15);
+    PV.cam.lookAt(0, fz ? 1.66 : 0.95, 0);
     PV.r.render(PV.scene, PV.cam);
   };
   loop();
@@ -91,8 +101,31 @@ function openPreview(skinId) {
 function rebuildPreview() {
   if (!PV.scene) return;
   if (PV.model) PV.scene.remove(PV.model);
-  PV.model = playerModel(PV.skin ?? undefined);
+  PV.model = playerModel(V.d ? V.d.look : undefined, V.d ? V.d.outfit : undefined);
   PV.scene.add(PV.model);
+}
+
+/* ---------------- tela "Mudar Visual" / criação ----------------
+   V.d = rascunho { look, outfit }; só salva ao clicar em Salvar */
+const V = { d: null, tab: 'raca', slot: 'main' };
+function migrateLook(l) { return Object.assign({ race: 'humano', body: 'm', skin: 1, hair: 'curto', hairCol: 1, eye: 0, eyeGlow: false, brow: 0, detail: 'none' }, l); }
+function migrateOutfit(o) { const d = defaultOutfit(S.save.cls || 'viajante'); return Object.assign(d, o || {}, { c: Object.assign({}, d.c, (o && o.c) || {}), pants: (o && o.pants) || d.pants }); }
+function openVisual(first) {
+  V.d = { look: migrateLook(JSON.parse(JSON.stringify(S.save.look))), outfit: migrateOutfit(JSON.parse(JSON.stringify(S.save.outfit))) };
+  V.tab = 'raca'; V.first = !!first;
+  U.openMenu('visual', U.creatorHTML(V.d, V.tab, V.slot, V.first));
+  bindPick(); openPreview();
+}
+function refreshVisual() {
+  // troca só o painel de opções: a prévia (canvas) continua viva
+  const tmp = document.createElement('div'); tmp.innerHTML = U.creatorHTML(V.d, V.tab, V.slot, V.first);
+  const cur = document.querySelector('#menu .copts'), nxt = tmp.querySelector('.copts');
+  if (cur && nxt) { const sc = cur.scrollTop; cur.innerHTML = nxt.innerHTML; cur.scrollTop = sc; } else U.openMenu('visual', tmp.innerHTML);
+  bindPick(); openPreview();
+}
+function bindPick() {
+  const pick = document.getElementById('wPick');
+  if (pick) pick.addEventListener('input', e => { V.d.outfit.c[V.slot] = parseInt(e.target.value.slice(1), 16); rebuildPreview(); });
 }
 
 /* ---------------- troca de cena ---------------- */
@@ -343,36 +376,36 @@ const A = {
   sellBulk: r => { const s = S.save, list = s.inv.filter(i => i.r === r && !S.isEquipped(i.id)); if (!list.length) return U.sys('Nada dessa raridade.'); s.gold += list.reduce((a, i) => a + S.itemValue(i), 0); s.inv = s.inv.filter(i => !list.includes(i)); sfx.coin(); S.persist(); U.openMenu('market', U.marketHTML()); },
   claim: i => { const rw = S.claimMission(+i); if (rw) { sfx.coin(); U.sys(`Recompensa: ${rw.gold ? rw.gold + ' ouro ' : ''}${rw.selos ? rw.selos + ' selo' : ''}`); } U.openMenu('missions', U.missionsHTML()); },
   status: () => U.openMenu('status', U.statusHTML()),
-  look: () => { U.openMenu('look', U.lookHTML(G.creating)); openPreview(); },
-  setLook: v => {
-    const [k, val] = v.split(':');
-    S.save.look[k] = ['skin', 'hairCol', 'eye', 'brow'].includes(k) ? +val : val;
-    const zoom = PV.zoom;
-    U.openMenu('look', U.lookHTML(G.creating)); PV.zoom = zoom; openPreview();
+  visual: () => openVisual(false),
+  vTab: t => { V.tab = t; refreshVisual(); },
+  vRace: r => {
+    const R = RACES[r]; V.d.look.race = r; V.d.look.skin = 0;
+    if (R.eye !== undefined) V.d.look.eye = R.eye;
+    refreshVisual();
   },
+  vLook: v => { const [k, val] = v.split(':'); V.d.look[k] = ['skin', 'hairCol', 'eye', 'brow'].includes(k) ? +val : val; refreshVisual(); },
+  vGlowEyes: () => { V.d.look.eyeGlow = !V.d.look.eyeGlow; refreshVisual(); },
+  vOut: v => { const [k, val] = v.split(':'); V.d.outfit[k] = val; refreshVisual(); },
+  vX: id => { const x = V.d.outfit.x; if (x.includes(id)) x.splice(x.indexOf(id), 1); else x.push(id); refreshVisual(); },
+  vSlot: k => { V.slot = k; refreshVisual(); },
+  vColor: c => { V.d.outfit.c[V.slot] = +c; refreshVisual(); },
+  vPalette: id => { const p = SKINS.find(s => s.id === id); Object.assign(V.d.outfit.c, p.c); V.d.outfit.glowTrim = !!p.glowTrim; refreshVisual(); },
+  vGlowTrim: () => { V.d.outfit.glowTrim = !V.d.outfit.glowTrim; refreshVisual(); },
+  vTraits: () => { V.d.outfit.traits = V.d.outfit.traits !== true; refreshVisual(); },
+  vClass: () => { const keep = V.d.outfit.traits; V.d.outfit = defaultOutfit(S.save.cls || 'viajante'); V.d.outfit.traits = keep; refreshVisual(); },
   pvZoom: z => { PV.zoom = z; },
-  lookDone: () => {
-    S.persist();
+  pvSpin: () => { PV.auto = !PV.auto; },
+  vCancel: () => { V.d = null; U.closeMenu(); },
+  vSave: () => {
+    S.save.look = V.d.look; S.save.outfit = V.d.outfit; V.d = null; S.persist();
     if (G.creating) {
       G.creating = false; S.save.intro = true; S.persist(); U.closeMenu();
       $('#hud').hidden = false; goHub();
-      U.dialog('Sistema', [`Bem-vindo, ${S.save.name}.`, 'Vá até o Altar do Destino (à sua frente) e pressione E.', 'Você tem 5 giros grátis. Pode trocar de classe entre eles — mas só fica com uma.', 'Depois disso, cada giro custa 1 Selo.'], () => lockSoon());
+      U.dialog('Sistema', [`Bem-vindo, ${S.save.name}.`, 'Vá até o Altar do Destino (à sua frente) e pressione E.', 'Você tem 5 giros grátis. Pode trocar de classe entre eles — mas só fica com uma.', 'Depois disso, cada giro custa 1 Selo.', 'Para mudar sua aparência depois, use o botão "Mudar Visual".'], () => lockSoon());
       return;
     }
-    buildPlayerAt(); U.sys('Aparência salva.'); U.closeMenu();
+    buildPlayerAt(); sfx.heal(); U.sys('Visual salvo.'); U.closeMenu();
   },
-  // guarda-roupa livre: edita um rascunho (W.o) com prévia ao vivo; "Vestir" salva
-  wardrobe: () => { W.o = JSON.parse(JSON.stringify(S.save.outfit || defaultOutfit(S.save.cls || 'viajante'))); W.tab = 'pecas'; W.slot = 'main'; openWardrobe(); },
-  wTab: t => { W.tab = t; openWardrobe(); },
-  wSet: v => { const [k, val] = v.split(':'); W.o[k] = val; openWardrobe(); },
-  wX: id => { const x = W.o.x; if (x.includes(id)) x.splice(x.indexOf(id), 1); else x.push(id); openWardrobe(); },
-  wTraits: () => { W.o.traits = W.o.traits === false; openWardrobe(); },
-  wSlot: k => { W.slot = k; openWardrobe(); },
-  wColor: c => { W.o.c[W.slot] = +c; openWardrobe(); },
-  wGlow: () => { W.o.glowTrim = !W.o.glowTrim; openWardrobe(); },
-  wPalette: id => { const p = SKINS.find(s => s.id === id); Object.assign(W.o.c, p.c); W.o.glowTrim = !!p.glowTrim; openWardrobe(); },
-  wClass: () => { W.o = defaultOutfit(S.save.cls || 'viajante'); openWardrobe(); U.sys('Conjunto da classe carregado. Clique em Vestir para usar.'); },
-  wSave: () => { S.save.outfit = JSON.parse(JSON.stringify(W.o)); S.persist(); buildPlayerAt(); sfx.heal(); U.sys('Roupa trocada.'); U.closeMenu(); },
   eqPick: sl => U.openMenu('status', U.eqPickHTML(sl)),
   eqSet: v => { const [sl, id] = v.split(':'); S.save.eq[sl] = +id || null; S.persist(); refreshStats(); U.openMenu('status', U.statusHTML()); },
   towerGo: f => { U.closeMenu(); startTower(+f, false); lockSoon(); },
@@ -561,7 +594,7 @@ function showIntro() {
     e.preventDefault(); initAudio();
     S.save.name = $('#pname').value.trim() || 'Viajante'; S.persist();
     $('#intro').hidden = true;
-    G.creating = true; A.look(); // próximo passo: criador de personagem
+    G.creating = true; openVisual(true); // próximo passo: criação de personagem
   });
 }
 

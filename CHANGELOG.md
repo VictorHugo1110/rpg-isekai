@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.5.0 — tela de criação de personagem (só visual)
+
+- Nova tela **Criar personagem / Mudar Visual** com abas Raça, Rosto, Cabelo e Roupa e prévia em **360°** (gira sozinha, arraste para girar, botão Rosto/Corpo), luz de estúdio e pedestal.
+- **6 raças visuais**: Humano; Elfo (orelhas longas com concha interna); Demônio (chifres curvos em segmentos com anéis + olhos brilhantes); Vampiro (pele pálida, presas, olhos vermelhos); Fera (orelhas de lobo + cauda peluda que balança, na cor do cabelo); Slime (pele e cabelo gelatinosos, translúcidos e brilhantes).
+- **Rosto**: textura suave na pele, íris com raios e contorno, luz na ponte do nariz, opção de brilho nos olhos.
+- **Cabelo**: 8 estilos (curto, longo, preso, coque, espetado, moicano, franja de lado, raspado) com brilho e textura de fios.
+- **Roupa**: modelos de calça (reta, couro com costuras e joelheiras, larga, saia) e de capa (curta, longa, rasgada, manto com gola de pele); cores por parte.
+- Botão **Mudar Visual** no HUD, no Status e no menu de pausa. Tudo salvo no computador; saves antigos continuam funcionando.
+
 ## v0.4.0 — guarda-roupa livre e gráficos
 
 - **Guarda-roupa livre**: roupa escolhida peça por peça (tronco, cabeça, capa, acessórios), cores por parte (paleta + seletor livre), paletas prontas, brilho nos detalhes e opção de ligar/desligar traços da classe. "Conjunto da classe" vira sugestão.
