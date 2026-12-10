@@ -1,334 +1,213 @@
-'use strict';
 /* ==========================================================
-   MUNDO — Introdução, Cidadela, Torre do Eclipse e Fendas
+   WORLD — Cidadela (hub) e arenas temáticas (Torre / Fendas)
    ========================================================== */
-(function () {
-  /* ================= INTRODUÇÃO ================= */
-  G.SCR.intro = () => `<section class="intro">
-    <div class="moon"></div>
-    <div class="intro-box">
-      <h1>${G.TITLE}</h1>
-      <p>Num instante você estava atravessando a rua. No outro, acordou sob uma lua vermelha, num mundo onde torres rasgam o céu e fendas vomitam monstros.</p>
-      <div class="syswin">
-        <b>[ Sistema ]</b>
-        <p>Você foi escolhido como <i>Jogador</i>.</p>
-        <p>Recompensa inicial: <b>5 Selos de Invocação</b>.</p>
-        <p>Objetivo: conquistar a Torre do Eclipse e fechar as Fendas.</p>
-      </div>
-      <form id="introForm" class="row wrap">
-        <label class="sr" for="pname">Seu nome</label>
-        <input id="pname" maxlength="18" placeholder="Seu nome" autocomplete="off" required>
-        <button class="btn red big" type="submit">Despertar</button>
-      </form>
-    </div>
-  </section>`;
-  G.after.intro = () => {
-    const f = G.$('#introForm');
-    f.addEventListener('submit', e => {
-      e.preventDefault();
-      G.save.name = G.$('#pname').value.trim() || 'Viajante';
-      G.save.intro = true; G.persist();
-      G.go('gacha');
-      G.sys('Bem-vindo, ' + G.save.name + '. Use seus 5 selos no Altar do Destino.');
-    });
-    G.$('#pname').focus();
-  };
+import * as THREE from 'three';
+import { mat } from './models.js';
+import { THEMES, DG } from './data.js';
 
-  /* ================= CIDADELA ================= */
-  const SCENE = `<svg class="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140818"/><stop offset=".6" stop-color="#3a0f24"/><stop offset="1" stop-color="#6a1a2a"/></linearGradient>
-      <radialGradient id="mn"><stop offset="0" stop-color="#ffe3d0"/><stop offset=".55" stop-color="#ff9a8a"/><stop offset="1" stop-color="#c0283c" stop-opacity="0"/></radialGradient>
-      <linearGradient id="tw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a0d22"/><stop offset=".5" stop-color="#2e1838"/><stop offset="1" stop-color="#140a1a"/></linearGradient>
-    </defs>
-    <rect width="1200" height="420" fill="url(#sky)"/>
-    <circle cx="900" cy="120" r="150" fill="url(#mn)" opacity=".55"/>
-    <circle cx="900" cy="120" r="70" fill="#ffd9c4"/>
-    <circle cx="880" cy="105" r="12" fill="#f2bfa8"/><circle cx="925" cy="140" r="8" fill="#f2bfa8"/>
-    <g fill="#ffffff" opacity=".7">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 137) % 1200}" cy="${(i * 71) % 220}" r="${i % 3 ? 1 : 1.6}"/>`).join('')}</g>
-    <path d="M0 300 L120 220 L220 270 L340 190 L470 280 L600 230 L760 300 L900 240 L1050 290 L1200 230 L1200 420 L0 420Z" fill="#250c20"/>
-    <!-- Torre do Eclipse -->
-    <g>
-      <rect x="560" y="30" width="70" height="320" fill="url(#tw)"/>
-      <path d="M548 30 L595 -10 L642 30Z" fill="#1a0d22"/>
-      <rect x="548" y="28" width="94" height="10" fill="#3a1f44"/>
-      ${[70, 120, 170, 220, 270].map(y => `<rect x="586" y="${y}" width="18" height="26" rx="9" fill="#ffb347" opacity=".85"/><rect x="552" y="${y - 12}" width="86" height="5" fill="#3a1f44"/>`).join('')}
-      <circle cx="595" cy="10" r="6" fill="#ff4d6d"><animate attributeName="opacity" values="1;.3;1" dur="3s" repeatCount="indefinite"/></circle>
-    </g>
-    <!-- Castelo -->
-    <g fill="#12070f">
-      <rect x="140" y="230" width="260" height="120"/>
-      <rect x="160" y="170" width="40" height="90"/><path d="M152 170 L180 120 L208 170Z"/>
-      <rect x="250" y="150" width="50" height="110"/><path d="M240 150 L275 90 L310 150Z"/>
-      <rect x="340" y="185" width="40" height="80"/><path d="M332 185 L360 140 L388 185Z"/>
-      <rect x="860" y="250" width="220" height="100"/>
-      <rect x="880" y="200" width="36" height="60"/><path d="M872 200 L898 160 L924 200Z"/>
-      <rect x="1010" y="190" width="40" height="70"/><path d="M1002 190 L1030 145 L1058 190Z"/>
-    </g>
-    <g fill="#ffb347" opacity=".8">
-      <rect x="268" y="190" width="10" height="16" rx="5"/><rect x="176" y="200" width="8" height="12" rx="4"/><rect x="895" y="220" width="8" height="12" rx="4"/>
-      <rect x="1026" y="215" width="8" height="12" rx="4"/><rect x="300" y="270" width="10" height="14"/><rect x="960" y="280" width="10" height="14"/>
-    </g>
-    <path d="M0 350 Q300 320 600 345 T1200 340 L1200 420 L0 420Z" fill="#0d0509"/>
-    <g fill="#0d0509">${[60, 420, 760, 1150].map(x => `<path d="M${x} 352 l-14 -60 l6 0 l-10 -40 l6 0 l-8 -30 l20 0 l-8 30 l6 0 l-10 40 l6 0Z" transform="translate(${x * 0.02},0)"/>`).join('')}</g>
-    <g fill="#2a0a14" opacity=".9"><path d="M700 80 q10 -8 20 0 q10 -8 20 0 q-10 2 -20 8 q-10 -6 -20 -8Z"/><path d="M380 60 q8 -6 16 0 q8 -6 16 0 q-8 2 -16 6 q-8 -4 -16 -6Z"/></g>
-  </svg>`;
+const glow = c => mat(c, { emissive: c, emissiveIntensity: 1.4 });
+function box(w, h, d, m, x = 0, y = 0, z = 0, cast = true) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z);
+  b.castShadow = cast; b.receiveShadow = true; return b;
+}
+function cyl(rt, rb, h, seg, m, x = 0, y = 0, z = 0) {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); c.position.set(x, y, z);
+  c.castShadow = true; c.receiveShadow = true; return c;
+}
+export function label(text, color = '#f6e7d4', scale = 1) {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96;
+  const c = cv.getContext('2d');
+  c.font = '700 44px Cinzel, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.lineWidth = 8; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(text, 256, 48);
+  c.fillStyle = color; c.fillText(text, 256, 48);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthWrite: false, transparent: true }));
+  s.scale.set(5.3 * scale, 1 * scale, 1); s.renderOrder = 10;
+  return s;
+}
 
-  function nextGoal() {
-    const s = G.save;
-    if (!Object.keys(s.heroes).length) return 'Use seus selos no Altar do Destino.';
-    if (!s.party.length) return 'Monte seu grupo no Quartel.';
-    const d = G.DG.find(x => !(s.dung[x.id] && s.dung[x.id].clears));
-    if (d && G.dgUnlocked(d)) return `Feche a fenda: ${d.n} (nível ${d.lv[0]}–${d.bossLv}).`;
-    return `Alcance o andar ${Math.min(G.TOWER_MAX, (Math.floor(s.tower.best / 10) + 1) * 10)} da Torre do Eclipse.`;
-  }
-  G.SCR.town = () => {
-    const s = G.save, owned = Object.keys(s.heroes).length;
-    const cleared = G.DG.filter(d => s.dung[d.id] && s.dung[d.id].clears).length;
-    const card = (a, t, d, meta, cls = '') => `<button class="mcard ${cls}" data-a="go" data-v="${a}"><b>${t}</b><p>${d}</p><span>${meta}</span></button>`;
-    return `<section class="town">
-      <div class="hero-scene">${SCENE}
-        <div class="scene-text"><h1>Cidadela de Grimvale</h1><p>Última cidade antes das Torres. ${G.esc(s.name)}, Caçador Rank ${G.RANKS[s.rankIdx].r}.</p></div>
-      </div>
-      <div class="band">
-        <div class="goal"><b>[ Missão do Sistema ]</b> ${nextGoal()}</div>
-        <div class="menu">
-          ${card('tower', 'Torre do Eclipse', '100 andares. Chefe a cada 5. Selos ao alcançar marcos.', `Melhor andar: ${s.tower.best}`, 'main')}
-          ${card('dungeons', 'Fendas', 'Dungeons com salas, escolhas, tesouros e um chefe no fim.', `${cleared}/${G.DG.length} fechadas`, 'main')}
-          ${card('gacha', 'Altar do Destino', 'Sorteie novas classes com Selos de Invocação.', `${s.tickets} selos`)}
-          ${card('heroes', 'Quartel', 'Grupo, níveis, equipamentos e Despertar de classe.', `${owned}/${Object.keys(G.CL).length} classes`)}
-          ${card('market', 'Mercado Noturno', 'Poções, selos, tomos de XP. Venda espólios.', `${G.fmt(s.gold)} ouro`)}
-          ${card('options', 'Janela de Status', 'Estatísticas, backup e configurações.', `Rank ${G.RANKS[s.rankIdx].r}`)}
-        </div>
-      </div>
-    </section>`;
-  };
+/* Base comum: céu, névoa, luzes, lua, estrelas */
+export function setupScene(scene, themeKey) {
+  const th = THEMES[themeKey];
+  scene.background = new THREE.Color(th.sky);
+  scene.fog = new THREE.Fog(th.fog, 18, themeKey === 'hub' ? 120 : 70);
+  const g = new THREE.Group();
+  g.add(new THREE.HemisphereLight(0xc8b8e0, 0x3a2030, 1.6));
+  g.add(new THREE.AmbientLight(0x6a5070, 0.6));
+  const moon = new THREE.DirectionalLight(th.light, 2.2);
+  moon.position.set(30, 50, -20); moon.castShadow = true;
+  moon.shadow.mapSize.set(2048, 2048);
+  Object.assign(moon.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 160 });
+  g.add(moon, moon.target);
+  g.userData.sun = moon;
+  // lua e estrelas
+  const m = new THREE.Mesh(new THREE.SphereGeometry(9, 20, 14), mat(0xffd9c4, { emissive: 0xff9a8a, emissiveIntensity: 1, fog: false }));
+  m.position.set(70, 80, -170); g.add(m);
+  const pts = new Float32Array(900);
+  for (let i = 0; i < 300; i++) { const a = Math.random() * Math.PI * 2, e = 0.15 + Math.random() * 1.2, r = 200; pts.set([Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r], i * 3); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+  g.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.8, fog: false })));
+  scene.add(g);
+  return g;
+}
 
-  /* ================= CONTROLE DE CORRIDA (run) ================= */
-  G.run = null;
-  const needParty = () => {
-    if (!G.save.party.length) { G.sys('Monte um grupo no Quartel primeiro.'); return false; }
-    return true;
-  };
-  function partyHTML(units) {
-    return `<div class="rparty">${units.map(u => `<div class="rp ${u.alive ? '' : 'dead'}"><img src="${u.spr}" alt=""><div><b>${G.esc(u.n)}</b>${G.bar(u.hp, u.mhp, 'hp')}${G.bar(u.mp, u.mmp, 'mp')}</div></div>`).join('')}</div>`;
-  }
-  function fieldItemsHTML() {
-    const s = G.save;
-    return `<div class="row wrap fitems">
-      <button class="btn sm" data-a="fItem" data-v="pocao" ${s.items.pocao ? '' : 'disabled'}>Poção (${s.items.pocao})</button>
-      <button class="btn sm" data-a="fItem" data-v="pocao_g" ${s.items.pocao_g ? '' : 'disabled'}>Poção Grande (${s.items.pocao_g})</button>
-      <button class="btn sm" data-a="fItem" data-v="eter" ${s.items.eter ? '' : 'disabled'}>Éter (${s.items.eter})</button>
-      <button class="btn sm" data-a="fItem" data-v="pena" ${s.items.pena ? '' : 'disabled'}>Pena da Fênix (${s.items.pena})</button></div>`;
-  }
-  G.A.fItem = id => {
-    const s = G.save, us = G.run && G.run.units; if (!us || !s.items[id]) return;
-    const live = us.filter(u => u.alive);
-    let t;
-    if (id === 'pocao') t = live.sort((a, b) => a.hp / a.mhp - b.hp / b.mhp)[0];
-    if (id === 'eter') t = live.sort((a, b) => a.mp / a.mmp - b.mp / b.mmp)[0];
-    if (id === 'pena') t = us.find(u => !u.alive);
-    if (id !== 'pocao_g' && !t) return G.sys('Ninguém precisa disso agora.');
-    s.items[id]--;
-    if (id === 'pocao') t.hp = Math.min(t.mhp, t.hp + t.mhp * 0.4);
-    if (id === 'pocao_g') live.forEach(u => (u.hp = Math.min(u.mhp, u.hp + u.mhp * 0.35)));
-    if (id === 'eter') t.mp = Math.min(t.mmp, t.mp + t.mmp * 0.5);
-    if (id === 'pena') { t.alive = true; t.hp = Math.round(t.mhp * 0.5); }
-    G.persist(); G.go('run');
-  };
-  G.A.leaveRun = () => G.confirm('Voltar à Cidadela? O progresso desta incursão termina (os espólios já ganhos ficam com você).', () => { G.run = null; G.go('town'); });
+/* ---------------- CIDADELA ---------------- */
+export function buildHub(scene, save) {
+  const env = setupScene(scene, 'hub');
+  const g = new THREE.Group(); scene.add(g);
+  const colliders = [], interact = [];
+  const stone = mat(0x3a3038), dark = mat(0x1e161c), roof = mat(0x4a1a24), wood = mat(0x5a3a22), gold = mat(0xe0b84a, { metalness: 0.5 });
 
-  const pickN = (pool, n) => Array.from({ length: n }, () => G.pick(pool));
-  const lose = () => { G.run = null; G.go('town'); };
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), mat(0x221a20)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
+  const plaza = cyl(20, 20, 0.1, 40, mat(0x3a3036), 0, 0.05, 0); g.add(plaza);
+  for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; g.add(box(1.2, 0.12, 0.6, stone, Math.cos(a) * 20, 0.1, Math.sin(a) * 20)).children; }
+  const road = box(7, 0.08, 40, mat(0x302830), 0, 0.04, -32, false); g.add(road);
 
-  /* ================= TORRE DO ECLIPSE ================= */
-  G.towerLv = f => 1 + Math.round(f * 0.6);
-  function towerEnemies(f) {
-    const lv = G.towerLv(f);
-    const pool = G.TOWER_POOLS[Math.min(G.TOWER_POOLS.length - 1, Math.floor((f - 1) / 20))];
-    if (f % 5 === 0) {
-      const boss = G.TOWER_BOSSES[(f / 5 - 1) % G.TOWER_BOSSES.length];
-      const list = [G.mkEnemy(boss, lv + 1)];
-      if (f >= 20) list.push(G.mkEnemy(G.pick(pool), lv));
-      if (f >= 50) list.unshift(G.mkEnemy(G.pick(pool), lv));
-      return list;
-    }
-    const n = f < 3 ? 2 : G.ri(2, 3);
-    const list = pickN(pool, n).map(id => G.mkEnemy(id, lv));
-    if (f % 3 === 0) list[0] = G.mkEnemy(G.pick(pool), lv, 'elite');
-    return list;
-  }
-  G.SCR.tower = () => {
-    const s = G.save, cps = [1];
-    for (let c = 11; c <= G.TOWER_MAX; c += 10) if (s.tower.best >= c - 1) cps.push(c);
-    return `<section class="band tower-scr">
-      <div class="tower-head">
-        <div><h1>Torre do Eclipse</h1>
-        <p class="lead">Cada andar é uma luta. Sua vida não se recupera entre andares — só nos andares de chefe (30%). Fuja ou volte quando quiser.</p>
-        <ul class="facts"><li>Chefe a cada 5 andares</li><li>+1 selo ao vencer um chefe pela 1ª vez</li><li>+2 selos a cada 10 andares inéditos</li><li>Pontos de retorno a cada 10 andares</li></ul></div>
-        <div class="tgauge"><span>Melhor andar</span><b>${s.tower.best}</b><i><i style="--p:${(s.tower.best / G.TOWER_MAX) * 100};height:${(s.tower.best / G.TOWER_MAX) * 100}%"></i></i><small>de ${G.TOWER_MAX}</small></div>
-      </div>
-      <h2>Começar do andar</h2>
-      <div class="row wrap">${cps.map(c => `<button class="btn ${c === cps[cps.length - 1] ? 'red' : ''}" data-a="towerStart" data-v="${c}">Andar ${c}<small>Nível ${G.towerLv(c)}</small></button>`).join('')}</div>
-      <p class="small">Grupo atual: ${s.party.map(k => G.esc(G.heroName(s.heroes[k])) + ' Nv ' + s.heroes[k].lvl).join(' · ') || 'nenhum'}</p>
-    </section>`;
-  };
-  G.A.towerStart = f => {
-    if (!needParty()) return;
-    G.run = { type: 'tw', floor: +f, units: G.partyUnits() };
-    towerBattle();
-  };
-  function towerBattle() {
-    const r = G.run, f = r.floor;
-    G.startBattle({
-      title: `Torre — Andar ${f}`, bg: f % 5 === 0 ? 'tower-boss' : 'tower', heroes: r.units, enemies: towerEnemies(f), noFlee: f % 5 === 0,
-      onWinExtra: () => {
-        const s = G.save, out = [];
-        if (f > s.tower.best) {
-          s.tower.best = f;
-          if (f % 10 === 0) { s.tickets += 2; out.push(`Marco do andar ${f}: +2 Selos`); }
-          else if (f % 5 === 0) { s.tickets += 1; out.push(`Chefe do andar ${f} derrotado pela 1ª vez: +1 Selo`); }
-          const g = 15 * f; s.gold += g; out.push(`Andar inédito: +${g} ouro`);
-        }
-        if (f % 5 === 0) r.units.forEach(u => { if (u.alive) { u.hp = Math.min(u.mhp, u.hp + u.mhp * 0.3); u.mp = Math.min(u.mmp, u.mp + u.mmp * 0.3); } });
-        G.persist();
-        return out.length ? '<ul class="lvups">' + out.map(m => `<li>${m}</li>`).join('') + '</ul>' : '';
-      },
-      onWin: () => { r.floor++; if (r.floor > G.TOWER_MAX) { G.run = null; G.sys('Você conquistou a Torre do Eclipse!', 'big'); G.go('tower'); } else G.go('run'); },
-      onLose: lose,
-      onFlee: () => { G.run = null; G.go('tower'); },
-    });
-  }
-  G.A.towerNext = () => towerBattle();
+  // Torre do Eclipse
+  const tw = new THREE.Group(); tw.position.set(0, 0, -62);
+  tw.add(cyl(7, 8, 80, 12, mat(0x24142e), 0, 40, 0));
+  for (let y = 8; y < 78; y += 9) { tw.add(cyl(7.6, 7.6, 1, 12, mat(0x3a1f44), 0, y, 0)); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + y * 0.1; tw.add(box(1, 2.2, 0.3, glow(0xffb347), Math.sin(a) * 7.1, y + 3, Math.cos(a) * 7.1, false)).children; } }
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(8.5, 14, 12), mat(0x1a0d22)); cone.position.y = 87; tw.add(cone);
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), glow(0xff4d6d)); beacon.position.y = 95; tw.add(beacon);
+  tw.add(box(4, 6, 1, glow(0x8a2a5a), 0, 3, 7.6, false)); // porta
+  g.add(tw); colliders.push({ x: 0, z: -62, r: 8.2 });
+  const tl = label('Torre do Eclipse  [E]', '#ffb347', 1.1); tl.position.set(0, 9, -53); g.add(tl);
+  interact.push({ kind: 'tower', x: 0, z: -53, r: 4.5, text: 'Entrar na Torre do Eclipse' });
 
-  /* ================= FENDAS (dungeons) ================= */
-  G.dgUnlocked = d => { const i = G.DG.indexOf(d); return i === 0 || !!(G.save.dung[G.DG[i - 1].id] && G.save.dung[G.DG[i - 1].id].clears); };
-  G.SCR.dungeons = () => {
-    const s = G.save;
-    return `<section class="band">
-      <h1>Fendas</h1>
-      <p class="lead">Portais que se abrem pelo mundo. Escolha portas, colete espólios e derrote o chefe para fechar a fenda. A vida não se recupera entre salas — procure fontes.</p>
-      <div class="dlist">${G.DG.map(d => {
-        const ok = G.dgUnlocked(d), cl = (s.dung[d.id] && s.dung[d.id].clears) || 0;
-        return `<div class="dcard bg-${d.bg} ${ok ? '' : 'locked'}">
-          <div class="drank">${d.rank}</div>
-          <div class="dinfo"><h3>${d.n}</h3><p>${d.d}</p>
-          <small>Nível ${d.lv[0]}–${d.bossLv} · ${d.rooms} salas · Chefe: ${G.EN[d.boss].n} · ${cl ? `fechada ${cl}×` : '1ª vez: +2 selos'}</small></div>
-          <div class="dside"><img src="${G.enemySprite(d.boss)}" alt="">
-          ${ok ? `<button class="btn red" data-a="enterDg" data-v="${d.id}">Entrar</button>` : '<span class="lock">Feche a fenda anterior</span>'}</div>
-        </div>`;
-      }).join('')}</div>
-    </section>`;
-  };
-  const DOORS = {
-    batalha: { n: 'Batalha', d: 'Monstros comuns.', w: 44 },
-    elite: { n: 'Elite', d: 'Inimigo forte. Melhores espólios.', w: 16 },
-    tesouro: { n: 'Tesouro', d: 'Um baú… provavelmente.', w: 16 },
-    fonte: { n: 'Fonte Sagrada', d: 'Recupera vida e MP.', w: 14 },
-    mercador: { n: 'Mercador Perdido', d: 'Compre suprimentos.', w: 10 },
-  };
-  function genDoors(d, step) {
-    if (step >= d.rooms - 1) return ['boss'];
-    const n = G.ri(2, 3), out = [];
-    while (out.length < n) {
-      let x = Math.random() * 100, t = 'batalha';
-      for (const k in DOORS) { if (x < DOORS[k].w) { t = k; break; } x -= DOORS[k].w; }
-      if (!out.includes(t) || t === 'batalha') out.push(t);
-    }
-    return out;
-  }
-  const dgLv = (d, step) => Math.round(d.lv[0] + ((d.lv[1] - d.lv[0]) * step) / Math.max(1, d.rooms - 2));
-  G.A.enterDg = id => {
-    if (!needParty()) return;
-    const d = G.DG.find(x => x.id === id);
-    G.run = { type: 'dg', id, step: 0, units: G.partyUnits(), doors: genDoors(d, 0), msg: '' };
-    G.go('run');
-  };
-  function advance(msg = '') {
-    const r = G.run, d = G.DG.find(x => x.id === r.id);
-    r.step++; r.doors = genDoors(d, r.step); r.msg = msg;
-    G.go('run');
-  }
-  function dgBattle(enemies, kind) {
-    const r = G.run, d = G.DG.find(x => x.id === r.id);
-    G.startBattle({
-      title: `${d.n} — ${kind === 'boss' ? 'Chefe' : 'Sala ' + (r.step + 1)}`, bg: d.bg, heroes: r.units, enemies, noFlee: kind === 'boss',
-      onWin: () => (kind === 'boss' ? clearDg(d) : advance()),
-      onLose: lose,
-      onFlee: () => advance('Vocês fugiram e encontraram outro corredor.'),
-    });
-  }
-  G.A.door = i => {
-    const r = G.run, d = G.DG.find(x => x.id === r.id), t = r.doors[+i], lv = dgLv(d, r.step), s = G.save;
-    if (t === 'batalha') return dgBattle(pickN(d.pool, r.step === 0 ? 2 : G.ri(2, 3)).map(id => G.mkEnemy(id, lv)), t);
-    if (t === 'elite') { const l = [G.mkEnemy(G.pick(d.pool), lv + 1, 'elite')]; if (Math.random() < 0.5) l.push(G.mkEnemy(G.pick(d.pool), lv)); return dgBattle(l, t); }
-    if (t === 'boss') {
-      const l = [G.mkEnemy(d.boss, d.bossLv)];
-      if (G.DG.indexOf(d) >= 2) { l.unshift(G.mkEnemy(G.pick(d.pool), d.lv[1])); l.push(G.mkEnemy(G.pick(d.pool), d.lv[1])); }
-      return dgBattle(l, t);
-    }
-    if (t === 'tesouro') {
-      if (Math.random() < 0.2) { G.sys('O baú abriu a boca. É um MÍMICO!'); return dgBattle([G.mkEnemy('mimico', lv + 1)], 'elite'); }
-      const g = Math.round((20 + lv * 8) * G.rnd(0.8, 1.4)); s.gold += g;
-      let m = `Baú aberto: +${g} ouro`;
-      if (Math.random() < 0.6) { const it = G.makeItem(lv, 4); m += ` e ${G.RAR[it.r].n}: ${it.n}`; }
-      if (Math.random() < 0.15) { s.items.pocao++; m += ' e uma Poção'; }
-      G.persist(); return advance(m + '.');
-    }
-    if (t === 'fonte') {
-      r.units.forEach(u => { if (!u.alive) { u.alive = true; u.hp = Math.round(u.mhp * 0.25); } else { u.hp = Math.min(u.mhp, u.hp + u.mhp * 0.4); } u.mp = Math.min(u.mmp, u.mp + u.mmp * 0.4); });
-      return advance('A Fonte Sagrada restaurou o grupo.');
-    }
-    if (t === 'mercador') return merchant();
-  };
-  function merchant() {
-    const s = G.save;
-    G.modal(`<h3>Mercador Perdido</h3><p>"Preços de masmorra, amigo. Sem choro."</p>
-      <div class="ilist">${Object.keys(G.IT).map(k => { const p = Math.round(G.IT[k].p * 1.2); return `<div class="irow"><b>${G.IT[k].n}</b> <small>${G.IT[k].d} · você tem ${s.items[k]}</small><button class="btn sm" data-a="mBuy" data-v="${k}" ${s.gold < p ? 'disabled' : ''}>${p} ouro</button></div>`; }).join('')}</div>
-      <p class="small">Ouro: ${G.fmt(s.gold)}</p>
-      <div class="row end"><button class="btn red" data-a="mLeave">Seguir em frente</button></div>`);
-  }
-  G.A.mBuy = k => { const s = G.save, p = Math.round(G.IT[k].p * 1.2); if (s.gold < p) return; s.gold -= p; s.items[k]++; G.persist(); G.renderHud(); merchant(); };
-  G.A.mLeave = () => { G.closeModal(); advance('O mercador desaparece na escuridão.'); };
-  function clearDg(d) {
-    const s = G.save;
-    const rec = s.dung[d.id] || (s.dung[d.id] = { clears: 0 });
-    rec.clears++;
-    const bonus = 100 * (G.DG.indexOf(d) + 1);
-    s.gold += bonus;
-    let extra = '';
-    if (rec.clears === 1) { s.tickets += 2; extra = '<li>Primeira vez: +2 Selos de Invocação</li>'; }
-    G.persist(); G.run = null;
-    G.modal(`<h3 class="win">Fenda fechada</h3><p>${d.n} desmorona atrás de vocês.</p><ul class="lvups"><li>Bônus de conclusão: +${bonus} ouro</li>${extra}</ul>
-      <div class="row end"><button class="btn red" data-a="dgDone">Voltar à Cidadela</button></div>`);
-    G.sys(`Fenda ${d.rank} fechada!`, 'big');
-  }
-  G.A.dgDone = () => { G.closeModal(); G.go('dungeons'); };
+  // Altar do Destino
+  const alt = new THREE.Group(); alt.position.set(0, 0, -8);
+  alt.add(cyl(3.5, 3.8, 0.5, 24, stone, 0, 0.25, 0));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(3, 0.08, 6, 40), glow(0x4fc3ff)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.55; alt.add(ring);
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; alt.add(cyl(0.35, 0.45, 4, 6, stone, Math.cos(a) * 3, 2.3, Math.sin(a) * 3)); alt.add(box(0.5, 0.5, 0.5, glow(0x4fc3ff), Math.cos(a) * 3, 4.5, Math.sin(a) * 3, false)); }
+  const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.9, 0), glow(0x6ad8ff)); crystal.position.y = 2.6; alt.add(crystal);
+  g.add(alt); colliders.push({ x: 0, z: -8, r: 3.6 });
+  const al = label('Altar do Destino  [E]', '#7fd8ff'); al.position.set(0, 5.6, -8); g.add(al);
+  interact.push({ kind: 'altar', x: 0, z: -8, r: 5.2, text: 'Usar o Altar do Destino' });
 
-  /* ================= TELA ENTRE COMBATES ================= */
-  G.SCR.run = () => {
-    const r = G.run;
-    if (!r) return G.SCR.town();
-    if (r.type === 'tw') {
-      const f = r.floor, boss = f % 5 === 0;
-      return `<section class="band run tower-scr">
-        <h1>Torre do Eclipse — Andar ${f}</h1>
-        <p class="lead">${boss ? 'Uma presença esmagadora aguarda neste andar. <b>Andar de chefe</b> — não há fuga.' : `Inimigos de nível ${G.towerLv(f)}. A escada continua subindo na escuridão.`}</p>
-        ${partyHTML(r.units)}${fieldItemsHTML()}
-        <div class="row wrap"><button class="btn red big" data-a="towerNext">Subir para o andar ${f}</button><button class="btn ghost" data-a="leaveRun">Voltar à Cidadela</button></div>
-      </section>`;
-    }
-    const d = G.DG.find(x => x.id === r.id);
-    return `<section class="band run bg-${d.bg}">
-      <h1>${d.n}</h1>
-      <div class="prog">${Array.from({ length: d.rooms }, (_, i) => `<i class="${i < r.step ? 'done' : i === r.step ? 'now' : ''} ${i === d.rooms - 1 ? 'b' : ''}"></i>`).join('')}</div>
-      ${r.msg ? `<p class="rmsg">${G.esc(r.msg)}</p>` : ''}
-      ${partyHTML(r.units)}${fieldItemsHTML()}
-      <h2>${r.doors[0] === 'boss' ? 'A porta do chefe' : 'Escolha uma porta'}</h2>
-      <div class="doors">${r.doors.map((t, i) => t === 'boss'
-        ? `<button class="door boss" data-a="door" data-v="${i}"><span class="arch"></span><b>${G.EN[d.boss].n}</b><small>Chefe · Nível ${d.bossLv}</small></button>`
-        : `<button class="door d-${t}" data-a="door" data-v="${i}"><span class="arch"></span><b>${DOORS[t].n}</b><small>${DOORS[t].d}</small></button>`).join('')}</div>
-      <div class="row"><button class="btn ghost" data-a="leaveRun">Abandonar fenda</button></div>
-    </section>`;
-  };
-})();
+  // Mercado
+  const mk = new THREE.Group(); mk.position.set(-15, 0, 2);
+  mk.add(box(5, 1.1, 1.6, wood, 0, 0.55, 0));
+  for (const x of [-2.3, 2.3]) mk.add(box(0.2, 3.2, 0.2, wood, x, 1.6, -0.6));
+  mk.add(box(5.6, 0.2, 2.6, roof, 0, 3.2, -0.2));
+  mk.add(box(0.5, 0.6, 0.5, glow(0xffb347), 2.6, 2.6, 0.6, false));
+  for (let i = 0; i < 5; i++) mk.add(box(0.35, 0.45, 0.35, glow([0xff4d6d, 0x4fc3ff, 0x7bff9a][i % 3]), -1.8 + i * 0.9, 1.35, 0.2, false));
+  mk.rotation.y = 0.5; g.add(mk); colliders.push({ x: -15, z: 2, r: 2.8 });
+  const ml = label('Mercado Noturno  [E]', '#e0b84a', 0.9); ml.position.set(-15, 4.6, 2); g.add(ml);
+  interact.push({ kind: 'market', x: -15, z: 2, r: 4.5, text: 'Abrir o Mercado Noturno' });
+
+  // Quadro de missões
+  const bd = new THREE.Group(); bd.position.set(15, 0, 2);
+  for (const x of [-1.3, 1.3]) bd.add(box(0.2, 3, 0.2, wood, x, 1.5, 0));
+  bd.add(box(3, 1.8, 0.15, mat(0x6a4a2a), 0, 2, 0));
+  for (let i = 0; i < 3; i++) bd.add(box(0.7, 0.9, 0.05, glow(0x4fc3ff), -0.9 + i * 0.9, 2, 0.1, false));
+  bd.rotation.y = -0.5; g.add(bd); colliders.push({ x: 15, z: 2, r: 1.8 });
+  const bl = label('Missões do Sistema  [E]', '#7fd8ff', 0.9); bl.position.set(15, 4, 2); g.add(bl);
+  interact.push({ kind: 'missions', x: 15, z: 2, r: 4, text: 'Ver missões diárias' });
+
+  // Portais das Fendas
+  const portals = [];
+  DG.forEach((d, i) => {
+    const side = i < 3 ? -1 : 1, row = i % 3;
+    const x = side * 34, z = -22 + row * 13;
+    const unlocked = i === 0 || !!(save.dung[DG[i - 1].id] && save.dung[DG[i - 1].id].clears);
+    const col = unlocked ? THEMES[d.theme].light : 0x444444;
+    const p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = side * Math.PI / 2;
+    p.add(box(6, 0.4, 2, stone, 0, 0.2, 0));
+    const tor = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.3, 8, 28), mat(0x2a2030)); tor.position.y = 3; p.add(tor);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(2.2, 28), mat(col, { emissive: col, emissiveIntensity: unlocked ? 1.1 : 0.2, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
+    disc.position.y = 3; p.add(disc);
+    g.add(p); colliders.push({ x, z, r: 1.6 });
+    const lb = label(`${d.rank} · ${d.n}`, unlocked ? '#f6e7d4' : '#8a8090', 0.75); lb.position.set(x, 6.4, z); g.add(lb);
+    interact.push({ kind: 'portal', id: d.id, x: x - side * 2.5, z, r: 3.5, text: unlocked ? `Entrar: ${d.n} (Nv ${d.lv[0]}–${d.bossLv})` : 'Selada: feche a fenda anterior', locked: !unlocked });
+    portals.push(disc);
+  });
+
+  // Casas, árvores mortas, postes
+  const rngSeed = [[-40, 30], [-28, 40], [-12, 44], [12, 44], [28, 40], [40, 30], [-46, 12], [46, 12], [-44, -42], [44, -42], [-24, -48], [24, -48]];
+  for (const [x, z] of rngSeed) {
+    const h = new THREE.Group(); h.position.set(x, 0, z);
+    const w = 6 + (Math.abs(x * z) % 3), hh = 5 + (Math.abs(x) % 3);
+    h.add(box(w, hh, 6, mat(0x3a2e36), 0, hh / 2, 0));
+    const rf = new THREE.Mesh(new THREE.ConeGeometry(w * 0.8, 4, 4), roof); rf.rotation.y = Math.PI / 4; rf.position.y = hh + 2; rf.castShadow = true; h.add(rf);
+    h.add(box(1, 1.3, 0.1, glow(0xffb347), -1.4, hh * 0.6, 3.01, false)); h.add(box(1, 1.3, 0.1, glow(0xffb347), 1.4, hh * 0.6, 3.01, false));
+    h.lookAt(0, 0, 0); g.add(h); colliders.push({ x, z, r: w * 0.55 });
+  }
+  for (let i = 0; i < 18; i++) {
+    const a = i * 2.1, r = 52 + (i % 4) * 4, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const t = new THREE.Group(); t.position.set(x, 0, z);
+    t.add(cyl(0.25, 0.4, 5, 5, dark, 0, 2.5, 0));
+    for (let k = 0; k < 3; k++) { const b = box(0.15, 1.8, 0.15, dark, 0, 4 + k * 0.4, 0); b.rotation.z = (k - 1) * 0.8; b.position.x = (k - 1) * 0.5; t.add(b); }
+    g.add(t);
+  }
+  const lights = [];
+  for (const [x, z] of [[-8, 14], [8, 14], [-8, -22], [8, -22]]) {
+    g.add(cyl(0.12, 0.15, 4, 6, dark, x, 2, z)); g.add(box(0.5, 0.6, 0.5, glow(0xffb347), x, 4.2, z, false));
+    const pl = new THREE.PointLight(0xffa050, 18, 18, 1.6); pl.position.set(x, 4, z); g.add(pl); lights.push(pl);
+  }
+  // castelo distante
+  const cs = new THREE.Group(); cs.position.set(-60, 0, -130);
+  cs.add(box(60, 20, 10, dark, 0, 10, 0));
+  for (const [x, h] of [[-26, 40], [-10, 55], [8, 45], [24, 38]]) { cs.add(box(7, h, 7, dark, x, h / 2, 0)); const c = new THREE.Mesh(new THREE.ConeGeometry(5.5, 12, 4), dark); c.position.set(x, h + 6, 0); cs.add(c); cs.add(box(1, 2, 0.2, glow(0xff6a4a), x, h * 0.7, 3.6, false)); }
+  g.add(cs);
+
+  return { env, group: g, colliders, interact, bounds: { type: 'box', half: 58 }, spawn: { x: 0, z: 14 }, anim: (t) => { crystal.rotation.y = t; crystal.position.y = 2.6 + Math.sin(t * 2) * 0.25; beacon.material.emissiveIntensity = 1 + Math.sin(t * 2) * 0.6; portals.forEach((p, i) => { p.rotation.z = t * 0.5 + i; }); } };
+}
+
+/* ---------------- ARENA ---------------- */
+export function buildArena(scene, theme, opts = {}) {
+  const env = setupScene(scene, theme);
+  const th = THEMES[theme];
+  const g = new THREE.Group(); scene.add(g);
+  const R = opts.radius || 24;
+  const gm = mat(th.ground), wm = mat(th.wall);
+  const floor = cyl(R + 2, R + 2, 1, 48, gm, 0, -0.5, 0); g.add(floor);
+  for (let i = 0; i < 6; i++) { const ring = new THREE.Mesh(new THREE.RingGeometry(4 + i * 3.6, 4.15 + i * 3.6, 48), mat(th.wall)); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; g.add(ring); }
+  const N = 18;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2, x = Math.cos(a) * (R + 1.5), z = Math.sin(a) * (R + 1.5);
+    const h = 6 + (i % 3) * 2;
+    g.add(box(2, h, 2, wm, x, h / 2, z));
+    if (i % 3 === 0) { g.add(box(0.6, 0.8, 0.6, glow(th.light), x * 0.96, h + 0.6, z * 0.96, false)); }
+  }
+  const pl = new THREE.PointLight(th.light, 40, 50, 1.5); pl.position.set(0, 10, 0); g.add(pl);
+  const deco = [];
+  const rand = (i) => (Math.sin(i * 12.9898) * 43758.5453) % 1;
+  for (let i = 0; i < 14; i++) {
+    const a = Math.abs(rand(i + 1)) * Math.PI * 2, r = 9 + Math.abs(rand(i + 7)) * (R - 12);
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (Math.hypot(x, z) < 7) continue;
+    let o;
+    if (theme === 'crypt') { o = box(1, 1.4, 0.3, mat(0x5a5460), x, 0.7, z); o.rotation.y = a; }
+    else if (theme === 'forest') { o = new THREE.Group(); o.position.set(x, 0, z); o.add(cyl(0.3, 0.5, 4, 5, mat(0x2a1a10), 0, 2, 0)); const c = new THREE.Mesh(new THREE.ConeGeometry(2, 4, 6), mat(0x14301a)); c.position.y = 5; c.castShadow = true; o.add(c); }
+    else if (theme === 'castle') { o = cyl(0.6, 0.7, 5, 8, mat(0x4a2a30), x, 2.5, z); }
+    else if (theme === 'cave') { o = new THREE.Mesh(new THREE.OctahedronGeometry(1 + Math.abs(rand(i)), 0), glow(0x6ac8ff)); o.position.set(x, 1.2, z); o.scale.y = 2; }
+    else if (theme === 'rift') { o = box(3, 0.05, 0.4, glow(0xff4a1a), x, 0.03, z, false); o.rotation.y = a; }
+    else if (theme === 'abyss') { o = new THREE.Mesh(new THREE.DodecahedronGeometry(1.2, 0), mat(0x1a1a2a)); o.position.set(x, 3 + Math.abs(rand(i)) * 4, z); }
+    else { o = box(1.2, 3, 1.2, wm, x, 1.5, z); }
+    g.add(o); deco.push(o);
+  }
+  const colliders = (theme === 'crypt' || theme === 'forest' || theme === 'castle' || theme === 'tower') ? deco.map(o => ({ x: o.position.x, z: o.position.z, r: theme === 'forest' ? 0.7 : 0.8 })) : [];
+  if (opts.title) { const l = label(opts.title, '#f6e7d4', 1.2); l.position.set(0, 7, -R + 2); g.add(l); }
+  return { env, group: g, colliders, interact: [], bounds: { type: 'circle', r: R }, spawn: { x: 0, z: R - 5 }, anim: (t) => { if (theme === 'abyss') deco.forEach((d, i) => { d.position.y += Math.sin(t + i) * 0.005; d.rotation.y += 0.003; }); } };
+}
+
+/* Portal de saída / próximo andar dentro da arena */
+export function makePortal(color, text) {
+  const p = new THREE.Group();
+  const tor = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.2, 8, 24), mat(0x2a2030)); tor.position.y = 2; p.add(tor);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.45, 24), mat(color, { emissive: color, emissiveIntensity: 1.2, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
+  disc.position.y = 2; p.add(disc);
+  const l = label(text, '#f6e7d4', 0.7); l.position.y = 4.4; p.add(l);
+  p.userData.disc = disc;
+  return p;
+}
+
+/* Colisão: círculo do jogador contra cilindros + limites */
+export function collide(pos, world, rad = 0.5) {
+  for (const c of world.colliders) {
+    const dx = pos.x - c.x, dz = pos.z - c.z, d = Math.hypot(dx, dz), m = c.r + rad;
+    if (d < m && d > 0.0001) { pos.x = c.x + (dx / d) * m; pos.z = c.z + (dz / d) * m; }
+  }
+  const b = world.bounds;
+  if (b.type === 'box') { pos.x = Math.max(-b.half, Math.min(b.half, pos.x)); pos.z = Math.max(-b.half, Math.min(b.half, pos.z)); }
+  else { const d = Math.hypot(pos.x, pos.z); if (d > b.r - rad) { pos.x *= (b.r - rad) / d; pos.z *= (b.r - rad) / d; } }
+}

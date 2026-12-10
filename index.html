@@ -4,26 +4,55 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crônicas do Abismo</title>
-  <meta name="description" content="RPG de turnos gótico de navegador: sorteie classes, monte seu grupo, suba a Torre do Eclipse e feche as Fendas.">
+  <meta name="description" content="RPG de ação 3D gótico no navegador, em terceira ou primeira pessoa: sorteie sua classe, suba a Torre do Eclipse e feche as Fendas.">
   <meta name="theme-color" content="#140818">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya+Sans:wght@400;500;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/game.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
 </head>
 <body>
-  <header id="hud" hidden></header>
-  <main id="app"><p class="loading">Carregando…</p></main>
-  <div id="sys" aria-live="polite"></div>
-  <div id="modal" hidden></div>
-  <noscript>Este jogo precisa de JavaScript.</noscript>
+  <canvas id="game"></canvas>
+  <div id="pops"></div>
+  <div id="bars"></div>
+  <div id="hurt"></div>
+  <div id="reticle" hidden></div>
 
-  <script src="js/data.js"></script>
-  <script src="js/sprites.js"></script>
-  <script src="js/core.js"></script>
-  <script src="js/battle.js"></script>
-  <script src="js/screens.js"></script>
-  <script src="js/world.js"></script>
-  <script src="js/main.js"></script>
+  <div id="hud" hidden>
+    <div class="hud-tl">
+      <div class="pinfo"><span class="lv">Nv <b id="plv">1</b></span><span id="pcls"></span></div>
+      <div id="hpbar" class="bar hp"><i></i><span></span></div>
+      <div id="mpbar" class="bar mp"><i></i><span></span></div>
+      <div id="xpbar" class="bar xp"><i></i></div>
+      <div id="psts" class="sts"></div>
+    </div>
+    <div class="hud-tr"><div id="pres"></div><div id="ctxinfo"></div><button class="btn sm ghost" data-a="status">Status (Tab)</button></div>
+    <div id="skills">
+      <div class="slot"><kbd>1</kbd><b></b><em></em></div>
+      <div class="slot"><kbd>2</kbd><b></b><em></em></div>
+      <div class="slot"><kbd>3</kbd><b></b><em></em></div>
+      <div class="slot"><kbd>4</kbd><b></b><em></em></div>
+      <div class="slot evo"><kbd>5</kbd><b></b><em></em></div>
+      <div class="slot evo"><kbd>6</kbd><b></b><em></em></div>
+      <div class="slot item"><kbd>Q</kbd><b>Poção</b><span id="qpot">0</span></div>
+      <div class="slot item"><kbd>Z</kbd><b>Éter</b><span id="qeter">0</span></div>
+    </div>
+    <div id="bossbar" hidden><b></b><i><i></i></i></div>
+    <div id="prompt" hidden></div>
+  </div>
+
+  <div id="clickhint" hidden>Clique na tela para jogar · <kbd>Esc</kbd> pausa</div>
+  <div id="dialog" hidden></div>
+  <div id="death" hidden><h2>Você caiu</h2><p></p><button class="btn red big" data-a="deathOk">Voltar à Cidadela</button></div>
+  <div id="intro" hidden></div>
+  <div id="menu" hidden></div>
+  <div id="sys" aria-live="polite"></div>
+  <div id="loading">Carregando o Abismo…</div>
+  <noscript>Este jogo precisa de JavaScript e WebGL.</noscript>
+
+  <script type="module" src="js/game.js"></script>
 </body>
 </html>

@@ -1,65 +1,58 @@
-# Documento de design — Crônicas do Abismo (v0.1)
+# Documento de design — Crônicas do Abismo (v0.2 · base 3D)
 
 ## Premissa
 
-O jogador morre no nosso mundo e acorda em **Valdrakar**, sob uma lua vermelha. Um **Sistema** o reconhece como *Jogador* e dá 5 Selos de Invocação. A base é a **Cidadela de Grimvale**. Objetivos: conquistar a **Torre do Eclipse** (100 andares) e fechar as **Fendas**. A última Fenda, o *Abismo do Rei Sem Nome*, insinua o caminho de volta para casa — gancho para a história futura.
+O jogador morre no nosso mundo e acorda em **Valdrakar**, sob uma lua vermelha. Um **Sistema** o reconhece como *Jogador*. A base é a **Cidadela de Grimvale**. Objetivos: conquistar a **Torre do Eclipse** (100 andares) e fechar as **Fendas**. A última Fenda, o *Abismo do Rei Sem Nome* — também um invocado —, insinua o caminho de volta para casa.
+
+## Pilares
+
+1. **Ação em 3ª ou 1ª pessoa** (o jogador escolhe, tecla V).
+2. **Uma classe só.** Trocar custa caro: perde estrelas, despertares e bônus da anterior.
+3. **Solo ou com outros jogadores** (grupo apenas com jogadores reais; multijogador ainda não implementado).
+4. **Fendas e Torre** como conteúdo principal; mundo aberto e NPCs virão depois.
 
 ## Referências de clima (não de conteúdo)
 
 | Fonte | O que inspirou |
 |---|---|
-| Isekai de "caçador que sobe de nível sozinho" | Janelas azuis do Sistema, Rank de Caçador, Fendas/portais rankeados, classe que ergue sombras |
-| Isekai do "slime" | Classe que devora inimigos e ganha atributos permanentes; análise de fraquezas |
-| Isekai do "rei morto-vivo" | Feiticeiro de magia de morte em larga escala |
-| Isekai do "herói do escudo" | Tanque que só defende, provoca, contra-ataca e libera um escudo de fúria ao despertar |
-| Castlevania | Estética gótica, castelo do vampiro, caçador com chicote/água benta/machado/cruz, dhampir, mímicos, gárgulas |
-| RPGs de turnos clássicos | Ordem por velocidade, elementos, status, grupo de 3, dungeons por salas |
-
-Nenhum nome, personagem, arte ou trecho foi copiado.
+| Isekai do "caçador que sobe sozinho" | Janelas do Sistema, Rank de Caçador, Fendas rankeadas, Monarca que extrai sombras (F) e as invoca |
+| Isekai do "slime" | Devorador que ganha atributos permanentes; análise de fraquezas |
+| Isekai do "rei morto-vivo" | Rei Feiticeiro de magia de morte |
+| Isekai do "herói do escudo" | Guardião que provoca, contra-ataca e libera o Escudo da Ira |
+| Castlevania | Estética gótica, Castelo do Conde, Caçador com chicote/água benta/machado/cruz, dhampir, mímicos, gárgulas |
+| RPGs de ação | Esquiva com invulnerabilidade, golpes telegrafados, áreas no chão |
 
 ## Fórmulas
 
-- **Curva de nível:** `crescimento(n) = (1 + 0,09·(n−1)) × 1,03^(n−1)` — igual para heróis e inimigos.
-- **Atributos do herói:** `base × raridade × crescimento(nível) × (1 + 0,08·(estrelas−1)) × (1,25 se despertado) + bônus + equipamento`. Velocidade cresce 2,5%/nível.
-- **Multiplicador de raridade:** C 1,00 · B 1,12 · A 1,25 · S 1,45 · SS 1,60.
-- **Dano:** `poder × A² / (A + D)` — A = ATQ/MAG (ou média, ou DEF para o Guardião), D = DEF/RES do alvo. Escala igual em qualquer nível.
-  - Fraqueza ×1,5 · Resistência ×0,6 · Crítico ×1,6 · Defendendo ×0,5 · Variação ±10%.
-  - Diferença de nível: ±3% por nível (entre ×0,4 e ×1,5).
-  - Frenesi: a partir da rodada 31, +10% de dano por rodada para os dois lados (nenhuma luta trava).
-  - Fúria +30% ATQ/MAG · Enfraquecido −25% · Proteção +40% DEF/RES · Quebra −30%.
-- **Status com dano:** veneno 5%, sangramento 6%, queimadura 7% da vida máx. por turno (chefes recebem 35% disso).
-- **Inimigos:** `base × crescimento(nível)`. Elite: vida ×1,7, ataque ×1,2.
-- **XP para o próximo nível:** `30 × nível^1,55`. XP por inimigo: `10 + 6·nível` (elite ×2, chefe ×5).
+- **Curva de nível:** `crescimento(n) = (1 + 0,09·(n−1)) × 1,03^(n−1)`, igual para jogador e inimigos.
+- **Atributos:** `base × raridade × crescimento × (1 + 0,08·(estrelas−1)) × despertar (1 / 1,25 / 1,55) + bônus + equipamento`.
+- **Dano:** `poder × A² / (A + D)`; fraqueza ×1,5, resistência ×0,6, crítico ×1,6, diferença de nível ±3%/nível (×0,4 a ×1,5).
+- **Status:** duração em segundos; veneno 3%, sangramento 3,5%, queimadura 4% da vida por segundo (chefes recebem 35%).
+- **Movimento:** 6 m/s + 0,08 por ponto de VEL acima de 10. Esquiva: 5 m em 0,25 s, invulnerável por 0,4 s, recarga 0,9 s.
+- **XP:** próximo nível `40 × nível^1,55`; por inimigo `10 + 6·nível` (elite ×2, chefe ×5).
 - **Torre:** nível dos inimigos `1 + 0,6·andar`.
 
 ## Sorteio
 
-| Raridade | Chance |
-|---|---|
-| C | 55% |
-| B | 28% |
-| A | 12% |
-| S | 4,5% |
-| SS | 0,5% |
+| Raridade | Chance | Classes |
+|---|---|---|
+| C | 55% | Espadachim, Arqueiro, Aprendiz Arcano, Clérigo, Ladino |
+| B | 28% | Guardião do Escudo, Caçador da Noite, Monge, Bardo, Ninja |
+| A | 12% | Cavaleiro Rúnico, Alquimista, Lâmina Sombria, Paladino, Domador de Dragões |
+| S | 4,5% | Monarca das Sombras, Devorador Primordial, Rei Feiticeiro |
+| SS | 0,5% | Príncipe Dhampir |
 
-- Épico (A+) garantido se 9 invocações seguidas vierem C/B.
-- Lendário (S+) garantido na 60ª invocação sem S/SS.
-- O primeiro lote de 5 garante pelo menos uma classe Rara.
-- Repetida: +1★ (até 5). Com 5★: vira ouro.
+- 5 giros grátis; o 5º garante Raro+ se nenhum veio antes. Depois: 1 Selo por giro.
+- É preciso aceitar ou recusar a oferta antes do próximo giro. Recusar dá metade do valor em ouro.
+- Épico garantido após 9 giros sem A+; Lendário garantido no 60º giro sem S+.
 
 ### Fontes de Selos
-- Mercado: 400 ouro.
-- Cada herói que atinge nível múltiplo de 10: +1.
-- Subir de Rank de Caçador: +2.
-- Torre: chefe inédito +1, a cada 10 andares inéditos +2.
-- Primeira conclusão de cada Fenda: +2.
+Mercado (400 ouro), marcos de nível (10/20/30…), subir de Rank, chefes inéditos da Torre (+1), cada 10 andares inéditos (+2), 1ª conclusão de Fenda (+2), missões diárias.
 
-## Próximos passos sugeridos
+## Próximos passos
 
-1. Segundo Despertar (nível 40) e árvore de talentos por classe.
-2. Mais classes por raridade e eventos de sorteio com classe em destaque.
-3. História: diálogos curtos antes dos chefes e cenas no Abismo.
-4. Sombras do Monarca como invocações reais no campo de batalha.
-5. Missões diárias do Sistema e conquistas.
-6. Sons e música (8-bit gótico).
-7. Equilíbrio fino com dados de jogo real.
+1. **Mundo aberto** ligando a Cidadela às Fendas, com **NPCs** e missões de história (em conjunto com o autor).
+2. **Multijogador** (grupo só com jogadores): precisa de um servidor (ex.: WebSocket/WebRTC + serviço de salas).
+3. Controles por toque/controle de videogame.
+4. Equilíbrio fino das 20 classes com dados de jogo real.
+5. Modelos e animações mais detalhados; efeitos de partículas por habilidade.
