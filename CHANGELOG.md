@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4.0 — guarda-roupa livre e gráficos
+
+- **Guarda-roupa livre**: roupa escolhida peça por peça (tronco, cabeça, capa, acessórios), cores por parte (paleta + seletor livre), paletas prontas, brilho nos detalhes e opção de ligar/desligar traços da classe. "Conjunto da classe" vira sugestão.
+- Peças novas: camisa, vestido, armadura pesada (com saiote de placas e gorjal), elmo fechado com pluma, tiara, braçadeiras, capa curta/longa curvada com fecho.
+- Tecidos, couro e metal com textura de relevo; barras de robe/vestido com pregas; botas com dobra; joelheiras.
+- Gráficos: céu em degradê, chão de pedras/lajotas com textura, partículas no ar, luzes de tocha piscando.
+- **Qualidade gráfica** (Baixa/Média/Alta) no menu de pausa.
+
 ## v0.3.0 — personagens e câmera
 
 - **Câmera**: além de travar o mouse, agora gira segurando o **botão direito** e pelas **setas**; zoom na **roda do mouse**; aviso automático se o navegador bloquear o travamento; opção no menu de pausa.

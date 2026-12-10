@@ -42,14 +42,38 @@ export const OUTFIT = {
   dhampir:    { top: 'coat', hat: 'none', x: ['gloves', 'belt', 'scarf'], c: { main: 0x1a1a24, trim: 0xc9a94a, pants: 0x14141c, leather: 0x101016, cape: 0x7a1020 }, wpn: 'sword', hair: 0xe8e8f0, eyes: '#ffd34a', skin: 0xf2e6ea, fangs: 1 },
 };
 
-/* Skins: trocam paleta e às vezes detalhes. Desbloqueio: grátis / ouro / estrelas / despertar */
-export const SKINS = [
-  { id: 'padrao', n: 'Padrão', d: 'O visual original da classe.' },
-  { id: 'carmesim', n: 'Carmesim', d: 'Vinho, preto e ouro. Elegância de castelo.', price: 1500, c: { main: 0x6a0d1a, trim: 0xe0b84a, pants: 0x1a0a0e, leather: 0x2a1410, metal: 0x8a6a3a, cape: 0x2a0508, hat: 0x4a0a14 } },
-  { id: 'sombra', n: 'Sombra', d: 'Preto com brilho violeta. Liberada com 3★.', stars: 3, c: { main: 0x14121c, trim: 0x8a6aff, pants: 0x0d0c12, leather: 0x0d0c12, metal: 0x2a2836, cape: 0x0d0c18, hat: 0x14121c }, glowTrim: 1 },
-  { id: 'celestial', n: 'Celestial', d: 'Branco, ouro e azul. Liberada no 1º Despertar.', awaken: 1, c: { main: 0xeeeaf4, trim: 0xe0b84a, pants: 0xb8c0d8, leather: 0x8a7a5a, metal: 0xf2e6c0, cape: 0x2a4aa0, hat: 0xeeeaf4 }, glowTrim: 1 },
-  { id: 'abissal', n: 'Abissal', d: 'Armadura do fundo do mundo. Liberada ao fechar a Fenda do Abismo.', fenda: 'abismo', c: { main: 0x0a0a14, trim: 0xff3a3a, pants: 0x05050a, leather: 0x05050a, metal: 0x1a1a2a, cape: 0x200408, hat: 0x0a0a14 }, glowTrim: 1, top: 'armor', x: ['pauldrons', 'gloves', 'belt'] },
+/* ---------------- guarda-roupa livre ----------------
+   O jogador escolhe cada peça e cada cor. A roupa da classe é só uma sugestão (botão "Conjunto da classe").
+   Por enquanto tudo é liberado; a loja (ouro/dinheiro real) vem depois. */
+export const PIECES = {
+  top: { tunic: 'Túnica', shirt: 'Camisa', leather: 'Gibão de couro', armor: 'Armadura leve', heavy: 'Armadura pesada', robe: 'Robe longo', dress: 'Vestido', coat: 'Sobretudo', gi: 'Gi de monge' },
+  hat: { none: 'Nenhum', hood: 'Capuz', wizard: 'Chapéu de mago', feather: 'Chapéu com pena', bandana: 'Bandana', helmet: 'Elmo aberto', greathelm: 'Elmo fechado', crown: 'Coroa', tiara: 'Tiara', goggles: 'Óculos', mask: 'Máscara', horns: 'Chifres' },
+  cape: { none: 'Sem capa', short: 'Capa curta', long: 'Capa longa' },
+  x: { pauldrons: 'Ombreiras', gloves: 'Luvas', bracers: 'Braçadeiras', belt: 'Cinto', sash: 'Faixa', straps: 'Correias', scarf: 'Cachecol' },
+};
+export const COLOR_SLOTS = { main: 'Roupa', trim: 'Detalhes', pants: 'Calça', leather: 'Botas e couro', metal: 'Metal', cape: 'Capa', hat: 'Chapéu' };
+export const PALETTE = [
+  0x101016, 0x2a2a34, 0x5a5a66, 0x9a9aa8, 0xe8e6ee, 0x6a0d1a, 0xb8323f, 0xd9822b, 0xe0b84a,
+  0x3f6b3a, 0x2a7a7a, 0x3b4fa0, 0x2a4aa0, 0x5a2a7a, 0x8a6aff, 0x7a4a24, 0x4a3020, 0xc9a94a,
 ];
+/* Paletas prontas (só cores) */
+export const SKINS = [
+  { id: 'carmesim', n: 'Carmesim', d: 'Vinho, preto e ouro.', c: { main: 0x6a0d1a, trim: 0xe0b84a, pants: 0x1a0a0e, leather: 0x2a1410, metal: 0x8a6a3a, cape: 0x2a0508, hat: 0x4a0a14 } },
+  { id: 'sombra', n: 'Sombra', d: 'Preto com brilho violeta.', c: { main: 0x14121c, trim: 0x8a6aff, pants: 0x0d0c12, leather: 0x0d0c12, metal: 0x2a2836, cape: 0x0d0c18, hat: 0x14121c }, glowTrim: 1 },
+  { id: 'celestial', n: 'Celestial', d: 'Branco, ouro e azul.', c: { main: 0xeeeaf4, trim: 0xe0b84a, pants: 0xb8c0d8, leather: 0x8a7a5a, metal: 0xf2e6c0, cape: 0x2a4aa0, hat: 0xeeeaf4 }, glowTrim: 1 },
+  { id: 'abissal', n: 'Abissal', d: 'Preto e vermelho brilhante.', c: { main: 0x0a0a14, trim: 0xff3a3a, pants: 0x05050a, leather: 0x05050a, metal: 0x1a1a2a, cape: 0x200408, hat: 0x0a0a14 }, glowTrim: 1 },
+  { id: 'floresta', n: 'Floresta', d: 'Verdes e couro.', c: { main: 0x3f6b3a, trim: 0xc9a94a, pants: 0x2d3a26, leather: 0x6a4a2a, metal: 0x9a9a8a, cape: 0x244022, hat: 0x2f5a2f } },
+  { id: 'real', n: 'Real', d: 'Azul profundo e ouro.', c: { main: 0x22307a, trim: 0xe0b84a, pants: 0x14183a, leather: 0x3a2a1a, metal: 0xe0c070, cape: 0x6a0d1a, hat: 0xe0b84a } },
+];
+/* Conjunto sugerido pela classe → formato do guarda-roupa */
+export function defaultOutfit(clsId) {
+  const o = OUTFIT[clsId] || OUTFIT.viajante;
+  return {
+    top: o.top, hat: o.hat, cape: o.c.cape ? (o.top === 'coat' || o.top === 'robe' ? 'long' : 'short') : 'none',
+    x: (o.x || []).slice(), c: Object.assign({ main: 0x6a5a4a, trim: 0x9a8a6a, pants: 0x3a3028, leather: 0x4a3020, metal: 0xb8c2cc, cape: 0x3a1a1a, hat: o.c.main }, o.c),
+    glowTrim: false, traits: true,
+  };
+}
 
 /* ---------------- rosto (textura) ---------------- */
 const hex = n => '#' + n.toString(16).padStart(6, '0');
@@ -219,30 +243,62 @@ const cap = (r, len, m) => { const c = new THREE.Mesh(new THREE.CapsuleGeometry(
 const piv = (x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); return g; };
 const put = (o, x, y, z) => { o.position.set(x, y, z); return o; };
 
-export function resolveLook(look, clsId, skinId) {
-  const base = OUTFIT[clsId] || OUTFIT.espadachim;
-  const skin = SKINS.find(s => s.id === skinId) || SKINS[0];
-  const c = Object.assign({}, base.c, skin.c || {});
+/* outfit: escolhido pelo jogador (save.outfit) ou null = conjunto da classe.
+   A arma continua vindo da classe. "traits" liga/desliga traços da classe (olhos brilhantes, caveira, presas, cabelo). */
+export function resolveLook(look, clsId, outfit) {
+  const base = OUTFIT[clsId] || OUTFIT.viajante;
+  const o = outfit || defaultOutfit(clsId);
+  const tr = o.traits !== false;
   return {
-    body: look.body, skin: base.skin ?? SKIN_TONES[look.skin] ?? SKIN_TONES[1],
-    hairStyle: look.hair, hairCol: base.hair ?? HAIR_COLS[look.hairCol] ?? HAIR_COLS[1],
-    eye: base.eyes ?? EYE_COLS[look.eye] ?? EYE_COLS[0], brow: look.brow || 0, detail: look.detail || 'none',
-    face: base.face, glowEyes: base.glowEyes, fangs: base.fangs,
-    top: skin.top || base.top, hat: base.hat, x: skin.x || base.x || [], c, wpn: base.wpn, dual: base.dual, glow: base.glow, glowTrim: skin.glowTrim,
+    body: look.body, skin: (tr && base.skin) || SKIN_TONES[look.skin] || SKIN_TONES[1],
+    hairStyle: look.hair, hairCol: (tr && base.hair) || HAIR_COLS[look.hairCol] || HAIR_COLS[1],
+    eye: (tr && base.eyes) || EYE_COLS[look.eye] || EYE_COLS[0], brow: look.brow || 0, detail: look.detail || 'none',
+    face: tr ? base.face : undefined, glowEyes: tr ? base.glowEyes : undefined, fangs: tr ? base.fangs : undefined,
+    top: o.top, hat: o.hat, cape: o.cape, x: o.x || [], c: o.c, glowTrim: o.glowTrim,
+    wpn: base.wpn, dual: base.dual, glow: base.glow,
   };
 }
 
-export function buildAvatar(look, clsId, skinId) {
-  const L = resolveLook(look, clsId, skinId);
+/* texturas de tecido/couro/metal (relevo leve, compartilhadas: barato) */
+const TEX = {};
+function noiseTex(kind) {
+  if (TEX[kind]) return TEX[kind];
+  const s = 128, cv = document.createElement('canvas'); cv.width = cv.height = s;
+  const g = cv.getContext('2d'), img = g.createImageData(s, s);
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    let v;
+    if (kind === 'cloth') v = 128 + ((x % 4 < 2) ^ (y % 4 < 2) ? 30 : -30) + (Math.random() - 0.5) * 40; // trama
+    else if (kind === 'leather') v = 128 + (Math.random() - 0.5) * 70 + Math.sin(x * 0.3 + y * 0.2) * 12;
+    else v = 128 + (Math.random() - 0.5) * 18 + (y % 16 === 0 ? -40 : 0); // metal escovado
+    const i = (y * s + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(kind === 'cloth' ? 6 : 3, kind === 'cloth' ? 6 : 3);
+  return (TEX[kind] = t);
+}
+const MATS = new Map();
+function cloth(color, kind = 'cloth', extra = {}) {
+  const key = color + kind + JSON.stringify(extra);
+  if (!MATS.has(key)) {
+    const base = kind === 'metal' ? { metalness: 0.75, roughness: 0.32 } : kind === 'leather' ? { roughness: 0.62 } : { roughness: 0.86 };
+    MATS.set(key, new THREE.MeshStandardMaterial(Object.assign({ color, bumpMap: noiseTex(kind), bumpScale: kind === 'cloth' ? 0.8 : 0.5 }, base, extra)));
+  }
+  return MATS.get(key);
+}
+
+export function buildAvatar(look, clsId, outfit) {
+  const L = resolveLook(look, clsId, outfit);
   const fem = L.body === 'f';
   const root = new THREE.Group(), rig = new THREE.Group(); root.add(rig);
   const skinM = mat(L.skin, { roughness: 0.65 });
-  const mainM = mat(L.c.main, { roughness: 0.8 });
+  const mainM = cloth(L.c.main);
   const trimM = L.glowTrim ? mat(L.c.trim, { emissive: L.c.trim, emissiveIntensity: 0.8 }) : mat(L.c.trim, { metalness: 0.4, roughness: 0.45 });
-  const pantsM = mat(L.c.pants ?? 0x333333, { roughness: 0.85 });
-  const leatherM = mat(L.c.leather ?? 0x4a3020, { roughness: 0.7 });
-  const metalM = mat(L.c.metal ?? 0xb8c2cc, { metalness: 0.75, roughness: 0.3 });
-  const sleeveM = L.top === 'gi' && !L.x.includes('gloves') ? mainM : mainM;
+  const pantsM = cloth(L.c.pants ?? 0x333333);
+  const leatherM = cloth(L.c.leather ?? 0x4a3020, 'leather');
+  const metalM = cloth(L.c.metal ?? 0xb8c2cc, 'metal');
+  const isArmor = L.top === 'armor' || L.top === 'heavy';
+  const sleeveM = mainM;
+  if (L.top === 'heavy' && !L.x.includes('pauldrons')) L.x = L.x.concat('pauldrons');
   const sw = fem ? 0.88 : 1;      // largura dos ombros
   const hw = fem ? 1.12 : 1;      // quadril
 
@@ -257,7 +313,10 @@ export function buildAvatar(look, clsId, skinId) {
     knee.add(put(cap(0.062, 0.3, pantsM), 0, -0.2, 0));
     const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.075, 0.22, 12), leatherM); boot.castShadow = true; knee.add(put(boot, 0, -0.33, 0.005));
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.24), leatherM); foot.castShadow = true; knee.add(put(foot, 0, -0.43, 0.05));
-    if (L.top === 'armor') { const gr = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.07, 0.24, 10), metalM); knee.add(put(gr, 0, -0.14, 0.01)); }
+    // botas com dobra
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.074, 0.04, 12), leatherM); knee.add(put(cuff, 0, -0.22, 0.005));
+    if (isArmor) { const gr = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.07, 0.24, 10), metalM); knee.add(put(gr, 0, -0.14, 0.01)); const kp = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), metalM); knee.add(put(kp, 0, 0, 0.05)); }
+    if (L.top === 'heavy') { const tp = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.08, 0.26, 10), metalM); leg.add(put(tp, 0, -0.2, 0)); }
     legs.push({ leg, knee });
   }
 
@@ -268,12 +327,19 @@ export function buildAvatar(look, clsId, skinId) {
     : [[0.14, 0], [0.145, 0.1], [0.16, 0.22], [0.18, 0.32], [0.19, 0.42], [0.17, 0.48], [0.08, 0.53], [0.0, 0.54]];
   const torso = new THREE.Mesh(new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 20), mainM);
   torso.scale.set(1.3 * sw, 1, 0.78); torso.castShadow = true; spine.add(torso);
-  if (L.top === 'armor') {
+  if (isArmor) {
     const plate = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), metalM);
     plate.scale.set(1.22 * sw, 1.1, 0.72); plate.rotation.x = Math.PI; plate.position.y = 0.43; spine.add(plate);
     spine.add(put(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.05), trimM), 0, 0.3, 0.155));
+    for (let i = 0; i < 3; i++) { const band = new THREE.Mesh(new THREE.TorusGeometry(0.16 - i * 0.004, 0.012, 4, 22), metalM); band.scale.set(1.28 * sw, 0.78, 1); band.rotation.x = Math.PI / 2; spine.add(put(band, 0, 0.1 + i * 0.05, 0)); }
   }
-  if (L.top === 'leather' || L.top === 'coat') { const v = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.36, 0.02), trimM); spine.add(put(v, 0, 0.27, 0.152)); }
+  if (L.top === 'heavy') {
+    const gorget = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.11, 0.08, 14), metalM); spine.add(put(gorget, 0, 0.52, 0));
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.26; const t = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.2, 0.02), metalM); t.position.set(Math.sin(a) * 0.19 * 1.2, -0.1, Math.cos(a) * 0.19 * 0.85); t.rotation.y = a; t.rotation.x = 0.15 * Math.cos(a); hips.add(t); }
+  }
+  if (L.top === 'leather' || L.top === 'coat') { const v = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.36, 0.02), trimM); spine.add(put(v, 0, 0.27, 0.152)); for (let i = 0; i < 4; i++) spine.add(put(new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 4), metalM), 0, 0.14 + i * 0.08, 0.162)); }
+  if (L.top === 'shirt') { for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 0.015), trimM); l.rotation.z = s * 0.5; spine.add(put(l, s * 0.03, 0.46, 0.13)); } }
+  if (L.top === 'dress') { for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.07, 0.008), trimM); l.rotation.z = s * 0.9; spine.add(put(l, 0, 0.2 + i * 0.06, 0.15)); } const wb = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.014, 4, 22), trimM); wb.scale.set(1.25 * sw, 0.78, 1); wb.rotation.x = Math.PI / 2; spine.add(put(wb, 0, 0.12, 0)); }
   if (L.top === 'gi') { for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.02), trimM); l.rotation.z = s * 0.45; spine.add(put(l, s * 0.05, 0.3, 0.15)); } }
   // gola
   const collar = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.016, 8, 18), trimM); collar.rotation.x = Math.PI / 2; spine.add(put(collar, 0, 0.53, 0));
@@ -283,21 +349,34 @@ export function buildAvatar(look, clsId, skinId) {
   }
   if (L.x.includes('straps')) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.6, 0.02), leatherM); st.rotation.z = 0.7; spine.add(put(st, 0, 0.28, 0.152)); }
   // saia/robe/sobretudo
-  if (L.top === 'robe' || L.top === 'coat' || L.top === 'gi') {
-    const len = L.top === 'robe' ? 0.82 : L.top === 'coat' ? 0.58 : 0.28;
+  if (['robe', 'coat', 'gi', 'dress'].includes(L.top)) {
+    const len = { robe: 0.82, coat: 0.58, gi: 0.28, dress: 0.55 }[L.top];
+    const bottom = { robe: 0.33, coat: 0.25, gi: 0.25, dress: 0.38 }[L.top];
     // sobretudo: aberto na frente (theta 0 = frente no cilindro)
     const open = L.top === 'coat' ? 0.2 : 0;
-    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.17 * hw, L.top === 'robe' ? 0.33 : 0.25, len, 22, 1, true, Math.PI * open, Math.PI * (2 - 2 * open)), mat(L.c.main, { roughness: 0.8, side: THREE.DoubleSide }));
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.17 * hw, bottom, len, 24, 3, true, Math.PI * open, Math.PI * (2 - 2 * open)), cloth(L.c.main, 'cloth', { side: THREE.DoubleSide }));
+    { // pregas: ondula a barra
+      const p = skirt.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < 0) { const a = Math.atan2(p.getX(i), p.getZ(i)); const k = 1 + Math.sin(a * 10) * 0.05 * (-y / len); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } }
+      skirt.geometry.computeVertexNormals();
+    }
     skirt.scale.set(1.2, 1, 0.85); skirt.castShadow = true;
     const sk = piv(0, 0.02, 0); sk.add(put(skirt, 0, -len / 2, 0)); hips.add(sk); root.userData.skirt = sk;
-    if (!open) { const hem = new THREE.Mesh(new THREE.TorusGeometry(L.top === 'robe' ? 0.33 : 0.25, 0.012, 4, 30), trimM); hem.rotation.x = Math.PI / 2; hem.scale.set(1.2, 0.85, 1); sk.add(put(hem, 0, -len, 0)); }
+    if (!open) { const hem = new THREE.Mesh(new THREE.TorusGeometry(bottom, 0.012, 4, 30), trimM); hem.rotation.x = Math.PI / 2; hem.scale.set(1.2, 0.85, 1); sk.add(put(hem, 0, -len, 0)); }
     else for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.025, len, 0.012), trimM); const a = Math.PI * open * s; e.position.set(Math.sin(a) * 0.215 * 1.2, -len / 2, Math.cos(a) * 0.215 * 0.85); e.rotation.x = -0.1; sk.add(e); }
   }
   // capa
-  if (L.c.cape && L.hat !== 'hood' || (L.c.cape && L.top === 'coat')) {
+  if (L.cape && L.cape !== 'none') {
+    const clen = L.cape === 'long' ? 1.15 : 0.62;
     const cape = piv(0, 0.5, -0.12); spine.add(cape);
-    const cg = new THREE.PlaneGeometry(0.48 * sw, 1.1, 4, 8);
-    const cm = new THREE.Mesh(cg, mat(L.c.cape, { roughness: 0.85, side: THREE.DoubleSide })); cm.position.y = -0.55; cm.castShadow = true; cape.add(cm);
+    const cg = new THREE.PlaneGeometry(0.5 * sw, clen, 6, 10);
+    { // curva a capa (fica "em volta" das costas) e alarga embaixo
+      const p = cg.attributes.position;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), t = (clen / 2 - y) / clen; p.setX(i, x * (1 + t * 0.45)); p.setZ(i, -Math.pow(Math.abs(x) * 2.2, 2) * 0.08 + Math.sin(x * 18) * 0.012 * t); }
+      cg.computeVertexNormals();
+    }
+    const cm = new THREE.Mesh(cg, cloth(L.c.cape ?? 0x3a1a1a, 'cloth', { side: THREE.DoubleSide })); cm.position.y = -clen / 2; cm.castShadow = true; cape.add(cm);
+    const clasp = new THREE.Mesh(new THREE.TorusGeometry(0.11 * sw, 0.012, 4, 16, Math.PI), trimM); clasp.rotation.z = Math.PI; clasp.position.set(0, 0.02, 0.02); cape.add(clasp);
     root.userData.cape = cape;
   }
 
@@ -308,9 +387,13 @@ export function buildAvatar(look, clsId, skinId) {
     const sh = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), mainM); sh.castShadow = true; arm.add(sh);
     arm.add(put(cap(0.052, 0.19, sleeveM), 0, -0.14, 0));
     const elbow = piv(0, -0.28, 0); arm.add(elbow);
-    const fore = L.x.includes('gloves') ? leatherM : (L.top === 'gi' || L.top === 'armor' ? skinM : mainM);
+    const bare = ['gi', 'shirt'].includes(L.top) || isArmor;          // antebraço à mostra (manga curta/arregaçada)
+    const fore = L.x.includes('gloves') ? leatherM : bare ? skinM : mainM;
     elbow.add(put(cap(0.045, 0.18, fore), 0, -0.12, 0));
-    if (L.top === 'armor') elbow.add(put(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.16, 10), metalM), 0, -0.1, 0));
+    if (L.top === 'shirt') elbow.add(put(new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 12), mainM), 0, 0.02, 0)).children.at(-1).rotation.x = Math.PI / 2;
+    if (isArmor) elbow.add(put(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.16, 10), metalM), 0, -0.1, 0));
+    else if (L.x.includes('bracers')) elbow.add(put(new THREE.Mesh(new THREE.CylinderGeometry(0.053, 0.049, 0.14, 10), leatherM), 0, -0.11, 0));
+    if (L.top === 'robe' || L.top === 'dress') { const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.05, 0.12, 12, 1, true), cloth(L.c.main, 'cloth', { side: THREE.DoubleSide })); elbow.add(put(cuff, 0, -0.17, 0)); }
     const hand = piv(0, -0.26, 0.01); elbow.add(hand);
     const hm = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), L.x.includes('gloves') ? leatherM : skinM); hm.scale.set(0.9, 1.25, 0.7); hm.castShadow = true; hand.add(hm);
     if (L.x.includes('pauldrons')) { const pd = new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), metalM); pd.scale.set(1.05, 0.7, 1.0); pd.rotation.z = -s * 0.25; pd.castShadow = true; arm.add(put(pd, s * 0.012, 0.015, 0)); const rim = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.009, 4, 18), trimM); rim.rotation.set(Math.PI / 2, -s * 0.25, 0); rim.scale.set(1.05, 1.0, 1); arm.add(put(rim, s * 0.012, 0.015, 0)); }
@@ -338,7 +421,7 @@ export function buildAvatar(look, clsId, skinId) {
   // nariz 3D sutil
   const nose = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.04, 4), skinM); nose.rotation.x = Math.PI / 2 + 0.35; nose.position.set(0, -0.012, HR * 0.97); head.add(nose);
   for (const s of [-1, 1]) { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), skinM); ear.scale.set(0.45, 1, 0.75); head.add(put(ear, s * HR * 0.9, -0.005, -0.005)); }
-  if (L.face !== 'skull' && !['hood', 'helmet'].includes(L.hat)) { const hr = hairMesh(L.hairStyle, L.hairCol, HR); hr.scale.set(fem ? 0.92 : 0.96, 1.08, 1); head.add(hr); }
+  if (L.face !== 'skull' && !['hood', 'helmet', 'greathelm'].includes(L.hat)) { const hr = hairMesh(L.hairStyle, L.hairCol, HR); hr.scale.set(fem ? 0.92 : 0.96, 1.08, 1); head.add(hr); }
   addHeadwear(head, L, HR, trimM, metalM, mainM);
   if (L.x.includes('scarf')) { const sc = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.035, 8, 18), trimM); sc.rotation.x = Math.PI / 2; spine.add(put(sc, 0, 0.57, 0)); const tail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.3, 0.02), trimM); tail.rotation.z = 0.2; spine.add(put(tail, 0.06, 0.42, -0.13)); }
 
@@ -352,9 +435,10 @@ function addHeadwear(head, L, HR, trimM, metalM, mainM) {
   const hc = mat(L.c.hat ?? L.c.main, { roughness: 0.8 });
   switch (L.hat) {
     case 'hood': {
-      const h = new THREE.Mesh(new THREE.SphereGeometry(HR * 1.32, 24, 18, Math.PI * 0.62, Math.PI * 1.76, 0, Math.PI * 0.68), mat(L.c.cape ?? L.c.main, { roughness: 0.85, side: THREE.DoubleSide }));
+      const hoodM = cloth(L.c.hat ?? L.c.cape ?? L.c.main, 'cloth', { side: THREE.DoubleSide });
+      const h = new THREE.Mesh(new THREE.SphereGeometry(HR * 1.32, 24, 18, Math.PI * 0.62, Math.PI * 1.76, 0, Math.PI * 0.68), hoodM);
       h.scale.set(1, 1.12, 1.08); h.position.set(0, 0.012, -0.012); h.castShadow = true; head.add(h);
-      const drape = new THREE.Mesh(new THREE.CylinderGeometry(HR * 1.2, 0.26, 0.24, 20, 1, true), mat(L.c.cape ?? L.c.main, { roughness: 0.85, side: THREE.DoubleSide }));
+      const drape = new THREE.Mesh(new THREE.CylinderGeometry(HR * 1.2, 0.26, 0.24, 20, 1, true), hoodM);
       drape.position.y = -HR * 1.6; head.add(drape);
       break;
     }
@@ -365,6 +449,19 @@ function addHeadwear(head, L, HR, trimM, metalM, mainM) {
     case 'bandana': { const b = new THREE.Mesh(new THREE.TorusGeometry(HR * 1.02, 0.016, 6, 24), hc.color ? mat(L.c.trim) : hc); b.rotation.x = Math.PI / 2 - 0.15; b.position.y = HR * 0.55; head.add(b); const t = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 0.01), mat(L.c.trim)); t.position.set(0.02, HR * 0.2, -HR * 1.02); t.rotation.z = 0.3; head.add(t); break; }
     case 'goggles': { for (const s of [-1, 1]) { const g = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.009, 6, 14), mat(L.c.hat ?? 0xc9a94a, { metalness: 0.7 })); g.position.set(s * 0.04, HR * 0.62, HR * 0.86); g.rotation.x = -0.4; head.add(g); } const st = new THREE.Mesh(new THREE.TorusGeometry(HR * 1.02, 0.008, 4, 24), mat(0x3a2a1a)); st.rotation.x = Math.PI / 2 - 0.4; st.position.y = HR * 0.55; head.add(st); break; }
     case 'mask': { const mk = new THREE.Mesh(new THREE.SphereGeometry(HR * 1.03, 24, 14, Math.PI * 0.05, Math.PI * 0.9, Math.PI * 0.55, Math.PI * 0.3), hc); mk.scale.set(0.95, 1.1, 1); head.add(mk); break; }
+    case 'greathelm': {
+      const h = new THREE.Mesh(new THREE.SphereGeometry(HR * 1.25, 24, 18), metalM); h.scale.set(0.98, 1.12, 1.06); head.add(h);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(HR * 1.3, 0.012, 0.02), mat(0x050505)); visor.position.set(0, HR * 0.12, HR * 1.28); head.add(visor);
+      const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.012, HR * 1.6, 0.02), trimM); ridge.position.set(0, -HR * 0.1, HR * 1.29); head.add(ridge);
+      const plume = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.22, 8), mat(L.c.hat ?? L.c.trim)); plume.position.set(0, HR * 1.45, -0.04); plume.rotation.x = -0.6; head.add(plume);
+      break;
+    }
+    case 'tiara': {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(HR * 1.0, 0.007, 6, 30, Math.PI * 1.1), mat(L.c.metal ?? 0xe0c070, { metalness: 0.85, roughness: 0.25 }));
+      band.rotation.set(Math.PI / 2 - 0.25, 0, Math.PI * -0.05 + Math.PI); band.position.y = HR * 0.6; head.add(band);
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.014), mat(L.c.trim, { emissive: L.c.trim, emissiveIntensity: 1.2 })); gem.position.set(0, HR * 0.78, HR * 0.86); head.add(gem);
+      break;
+    }
     case 'horns': { const hm = mat(L.c.hat ?? 0xd9c9a0, { roughness: 0.5 }); for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.16, 8), hm); h.position.set(s * HR * 0.6, HR * 0.95, -0.02); h.rotation.set(-0.5, 0, -s * 0.6); head.add(h); } break; }
     default: break;
   }

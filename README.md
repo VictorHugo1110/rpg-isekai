@@ -34,7 +34,8 @@ Inspirado no clima de animes isekai (sistema de "Jogador", invocação, monarca 
 | Sistema | Resumo |
 |---|---|
 | **Criador de personagem** | Corpo, tom de pele, cabelo (6 estilos), cor do cabelo, olhos, sobrancelhas e detalhes (cicatriz, sardas, pinta, pintura de guerra). Rosto pintado com íris, cílios, nariz e boca. |
-| **Skins** | Cada classe tem roupa própria e 5 skins: Padrão, Carmesim (ouro), Sombra (3★), Celestial (1º Despertar) e Abissal (fechar o Abismo). |
+| **Guarda-roupa livre** | O jogador escolhe cada peça: tronco (9 opções), cabeça (12), capa (curta/longa) e acessórios, além das cores de cada parte e paletas prontas. A roupa da classe é só uma sugestão. Tudo liberado por enquanto (loja virá depois). |
+| **Qualidade gráfica** | Baixa / Média / Alta no menu de pausa, para rodar bem em PCs fracos. |
 | **Classe única** | Você tem só uma classe. Trocar = perder a anterior (estrelas, despertares e bônus). Sortear a mesma classe dá +1★ (até 5★). O nível do personagem é mantido. |
 | **Altar do Destino** | 5 giros grátis no começo (o 5º garante pelo menos Raro). Depois, cada giro custa 1 Selo. Épico garantido a cada 10, Lendário em 60. |
 | **20 classes** | C: Espadachim, Arqueiro, Aprendiz Arcano, Clérigo, Ladino · B: Guardião do Escudo, Caçador da Noite, Monge, Bardo, **Ninja** · A: Cavaleiro Rúnico, Alquimista, Lâmina Sombria, **Paladino**, **Domador de Dragões** · S: Monarca das Sombras, Devorador Primordial, Rei Feiticeiro · SS: Príncipe Dhampir |

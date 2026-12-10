@@ -6,8 +6,8 @@ import * as THREE from 'three';
 import { CL, SK, EN, DG, THEMES, TOWER_MAX, TOWER_POOLS, TOWER_BOSSES, IT, SHOP, RAR, RANKS } from './data.js';
 import * as S from './state.js';
 import { enemyModel, humanoid, animate } from './models.js';
-import { buildAvatar, SKINS } from './avatar.js';
-import { buildHub, buildArena, makePortal, collide, label } from './world.js';
+import { buildAvatar, SKINS, defaultOutfit } from './avatar.js';
+import { buildHub, buildArena, makePortal, collide, label, GFX } from './world.js';
 import { C, resetCombat, makePlayer, spawnEnemy, useSkill, updateCombat, player, enemiesAlive, heal, spawnFx } from './combat.js';
 import * as U from './ui.js';
 import { initAudio, sfx, music, setVolumes } from './audio.js';
@@ -22,6 +22,12 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.35;
 const camera = new THREE.PerspectiveCamera(65, 1, 0.1, 400);
 let scene = new THREE.Scene();
+function applyGfx() {
+  GFX.q = S.save.opt.gfx || 'medio';
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, { baixo: 0.85, medio: 1.25, alto: 2 }[GFX.q]));
+  renderer.shadowMap.enabled = GFX.q !== 'baixo';
+  resize();
+}
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
@@ -33,7 +39,15 @@ const G = {
 window.__G = G; // depuração
 
 /* ---------------- montagem do jogador ---------------- */
-const playerModel = (skinId) => buildAvatar(S.save.look, S.save.cls || 'viajante', skinId ?? S.curSkin());
+const playerModel = (outfit) => buildAvatar(S.save.look, S.save.cls || 'viajante', outfit ?? S.save.outfit);
+const W = { o: null, tab: 'pecas', slot: 'main' };
+function openWardrobe() {
+  const zoom = PV.zoom;
+  U.openMenu('wardrobe', U.wardrobeHTML(W.o, W.tab, W.slot));
+  PV.zoom = zoom; openPreview(W.o);
+  const pick = document.getElementById('wPick');
+  if (pick) pick.addEventListener('input', e => { W.o.c[W.slot] = parseInt(e.target.value.slice(1), 16); rebuildPreview(); });
+}
 function buildPlayer(keepHp) {
   const prev = G.p;
   if (G.model) scene.remove(G.model);
@@ -347,14 +361,18 @@ const A = {
     }
     buildPlayerAt(); U.sys('Aparência salva.'); U.closeMenu();
   },
-  wardrobe: () => { U.openMenu('wardrobe', U.wardrobeHTML()); openPreview(); },
-  pvSkin: id => { PV.skin = id; rebuildPreview(); },
-  setSkin: id => {
-    const sk = SKINS.find(s => s.id === id);
-    if (!S.equipSkin(sk)) return U.sys('Ouro insuficiente.');
-    sfx.coin(); buildPlayerAt(); U.sys(`Skin: ${sk.n}`);
-    U.openMenu('wardrobe', U.wardrobeHTML()); openPreview();
-  },
+  // guarda-roupa livre: edita um rascunho (W.o) com prévia ao vivo; "Vestir" salva
+  wardrobe: () => { W.o = JSON.parse(JSON.stringify(S.save.outfit || defaultOutfit(S.save.cls || 'viajante'))); W.tab = 'pecas'; W.slot = 'main'; openWardrobe(); },
+  wTab: t => { W.tab = t; openWardrobe(); },
+  wSet: v => { const [k, val] = v.split(':'); W.o[k] = val; openWardrobe(); },
+  wX: id => { const x = W.o.x; if (x.includes(id)) x.splice(x.indexOf(id), 1); else x.push(id); openWardrobe(); },
+  wTraits: () => { W.o.traits = W.o.traits === false; openWardrobe(); },
+  wSlot: k => { W.slot = k; openWardrobe(); },
+  wColor: c => { W.o.c[W.slot] = +c; openWardrobe(); },
+  wGlow: () => { W.o.glowTrim = !W.o.glowTrim; openWardrobe(); },
+  wPalette: id => { const p = SKINS.find(s => s.id === id); Object.assign(W.o.c, p.c); W.o.glowTrim = !!p.glowTrim; openWardrobe(); },
+  wClass: () => { W.o = defaultOutfit(S.save.cls || 'viajante'); openWardrobe(); U.sys('Conjunto da classe carregado. Clique em Vestir para usar.'); },
+  wSave: () => { S.save.outfit = JSON.parse(JSON.stringify(W.o)); S.persist(); buildPlayerAt(); sfx.heal(); U.sys('Roupa trocada.'); U.closeMenu(); },
   eqPick: sl => U.openMenu('status', U.eqPickHTML(sl)),
   eqSet: v => { const [sl, id] = v.split(':'); S.save.eq[sl] = +id || null; S.persist(); refreshStats(); U.openMenu('status', U.statusHTML()); },
   towerGo: f => { U.closeMenu(); startTower(+f, false); lockSoon(); },
@@ -420,6 +438,7 @@ document.addEventListener('change', e => {
   const o = S.save.opt;
   if (e.target.id === 'o_fp') { o.fp = e.target.value === '1'; G.model.visible = !o.fp; }
   if (e.target.id === 'o_sens') o.sens = +e.target.value;
+  if (e.target.id === 'o_gfx') { o.gfx = e.target.value; applyGfx(); U.sys('Qualidade aplicada. Sombras e partículas mudam ao trocar de área.'); }
   if (e.target.id === 'o_cam') { o.cam = e.target.value; G.lockWarned = false; if (o.cam === 'drag' && document.pointerLockElement) document.exitPointerLock(); }
   if (e.target.id === 'o_vol' || e.target.id === 'o_mus') { o.vol = +$('#o_vol').value; o.music = +$('#o_mus').value; setVolumes(o.vol, o.music); }
   S.persist();
@@ -600,6 +619,7 @@ function frame() {
     G.model.visible = !S.save.opt.fp && p.alive !== false || (!S.save.opt.fp);
   }
   if (G.world && G.world.anim) G.world.anim(t);
+  if (G.world && G.world.env.userData.update && !paused) G.world.env.userData.update(t, dt, p && p.pos);
   // interação
   G.interact = null;
   if (p && G.world && !paused) {
@@ -643,6 +663,7 @@ window.__dbg = { G, A, S, C, startTower, startFenda, castSlot, basicAttack, goHu
 
 /* ---------------- início ---------------- */
 S.load();
+applyGfx();
 setVolumes(S.save.opt.vol, S.save.opt.music);
 if (S.save.intro) { goHub(); $('#hud').hidden = false; lockSoon(); }
 else showIntro();

@@ -152,6 +152,12 @@ div.irow { cursor: default; } .irow small { color: var(--dim); flex: 1 1 160px; 
 .ob[style] { background: var(--sw); width: 38px; padding: 0; border-radius: 50%; }
 .ob.on { border: 2px solid var(--gold); box-shadow: 0 0 10px #e0b84a88; }
 .irow.skin.on { border-color: var(--gold); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; color: var(--dim); font: 700 16px var(--title); padding: 8px 14px; cursor: pointer; min-height: 44px; }
+.tab.on { color: #f6e7d4; border-bottom-color: var(--red2); }
+.ob .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid #fff5; }
+.ob.pick { display: inline-flex; align-items: center; gap: 6px; } .ob.pick input { width: 30px; height: 26px; padding: 0; border: 0; min-height: 0; background: none; }
+.sws { display: inline-flex; } .sws i { width: 14px; height: 22px; display: inline-block; } .sws i:first-child { border-radius: 4px 0 0 4px; } .sws i:last-child { border-radius: 0 4px 4px 0; }
 #clickhint small { display: block; font-size: 14px; font-weight: 500; margin-top: 4px; color: #a8d8f0; }
 .mbox:has(.creator) { width: min(940px, 100%); }
 @media (max-width: 760px) { .creator { grid-template-columns: minmax(0, 1fr); } .pv canvas { height: 320px; } }

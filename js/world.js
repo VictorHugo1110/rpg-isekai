@@ -25,17 +25,79 @@ export function label(text, color = '#f6e7d4', scale = 1) {
   return s;
 }
 
-/* Base comum: céu, névoa, luzes, lua, estrelas */
+/* ---------- qualidade gráfica (Baixo / Médio / Alto) ---------- */
+export const GFX = { q: 'medio' };
+const Q = () => ({ baixo: { shadows: false, map: 512, particles: 60 }, medio: { shadows: true, map: 1024, particles: 160 }, alto: { shadows: true, map: 2048, particles: 320 } }[GFX.q] || { shadows: true, map: 1024, particles: 160 });
+
+/* ---------- texturas procedurais (geradas uma vez, baratas) ---------- */
+const TEXC = {};
+export function stoneTex(c1, c2, kind = 'cobble') {
+  const key = c1 + '_' + c2 + kind;
+  if (TEXC[key]) return TEXC[key];
+  const s = 256, cv = document.createElement('canvas'); cv.width = cv.height = s;
+  const g = cv.getContext('2d');
+  const col = n => '#' + new THREE.Color(n).getHexString();
+  g.fillStyle = col(c2); g.fillRect(0, 0, s, s);                       // argamassa
+  if (kind === 'cobble') {
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      const ox = (y % 2) * 16, w = 28 + (x * 7 + y * 3) % 6, h = 26 + (x * 5 + y) % 6;
+      const c = new THREE.Color(c1).multiplyScalar(0.8 + ((x * 13 + y * 7) % 10) / 25);
+      g.fillStyle = '#' + c.getHexString();
+      g.beginPath(); g.roundRect(x * 32 + ox - 13 + 2, y * 32 + 3, w, h, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x * 32 + ox - 9, y * 32 + 5, w - 8, 4);
+    }
+  } else { // lajotas grandes
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+      const c = new THREE.Color(c1).multiplyScalar(0.82 + ((x * 3 + y * 5) % 7) / 20);
+      g.fillStyle = '#' + c.getHexString(); g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
+      g.strokeStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.moveTo(x * 64 + 10 + (y * 9) % 30, y * 64 + 4); g.lineTo(x * 64 + 30, y * 64 + 40); g.stroke();
+    }
+  }
+  const img = g.getImageData(0, 0, s, s);                               // granulado
+  for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * 22; img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return (TEXC[key] = t);
+}
+function texMat(c1, c2, kind, rep) {
+  const t = stoneTex(c1, c2, kind).clone(); t.needsUpdate = true; t.repeat.set(rep, rep);
+  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.92, bumpMap: t, bumpScale: 0.6 });
+}
+
+/* Base comum: céu em degradê, névoa, luzes, lua, estrelas, partículas */
 export function setupScene(scene, themeKey) {
-  const th = THEMES[themeKey];
+  const th = THEMES[themeKey], q = Q();
   scene.background = new THREE.Color(th.sky);
   scene.fog = new THREE.Fog(th.fog, 18, themeKey === 'hub' ? 120 : 70);
   const g = new THREE.Group();
+  // cúpula do céu: cores por vértice (topo escuro → horizonte avermelhado)
+  const dome = new THREE.SphereGeometry(280, 24, 14);
+  const top = new THREE.Color(th.sky).multiplyScalar(0.45), hor = new THREE.Color(th.fog).lerp(new THREE.Color(th.light), 0.25);
+  const cols = [];
+  for (let i = 0; i < dome.attributes.position.count; i++) { const y = dome.attributes.position.getY(i) / 280; const c = hor.clone().lerp(top, Math.min(1, Math.max(0, y * 1.6))); cols.push(c.r, c.g, c.b); }
+  dome.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  g.add(new THREE.Mesh(dome, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })));
+  // partículas no ar (brasas, vaga-lumes, poeira) — quantidade depende da qualidade
+  const N = q.particles, pp = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) pp.set([(Math.random() - 0.5) * 60, Math.random() * 8, (Math.random() - 0.5) * 60], i * 3);
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  const motes = new THREE.Points(pg, new THREE.PointsMaterial({ color: th.light, size: 0.09, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
+  g.add(motes);
+  g.userData.update = (t, dt, center) => {
+    const a = pg.attributes.position;
+    for (let i = 0; i < N; i++) {
+      let y = a.getY(i) + dt * (0.25 + (i % 5) * 0.06);
+      if (y > 8) y = 0;
+      a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t * 0.7 + i) * dt * 0.2);
+    }
+    a.needsUpdate = true;
+    if (center) motes.position.set(center.x, 0, center.z);
+  };
   g.add(new THREE.HemisphereLight(0xc8b8e0, 0x3a2030, 1.6));
   g.add(new THREE.AmbientLight(0x6a5070, 0.6));
   const moon = new THREE.DirectionalLight(th.light, 2.2);
-  moon.position.set(30, 50, -20); moon.castShadow = true;
-  moon.shadow.mapSize.set(2048, 2048);
+  moon.position.set(30, 50, -20); moon.castShadow = q.shadows;
+  moon.shadow.mapSize.set(q.map, q.map); moon.shadow.bias = -0.0005;
   Object.assign(moon.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 160 });
   g.add(moon, moon.target);
   g.userData.sun = moon;
@@ -57,10 +119,10 @@ export function buildHub(scene, save) {
   const colliders = [], interact = [];
   const stone = mat(0x3a3038), dark = mat(0x1e161c), roof = mat(0x4a1a24), wood = mat(0x5a3a22), gold = mat(0xe0b84a, { metalness: 0.5 });
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), mat(0x221a20)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
-  const plaza = cyl(20, 20, 0.1, 40, mat(0x3a3036), 0, 0.05, 0); g.add(plaza);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), texMat(0x2e2428, 0x1a1216, 'slab', 40)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
+  const plaza = new THREE.Mesh(new THREE.CircleGeometry(20, 48), texMat(0x403840, 0x1c161c, 'cobble', 10)); plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.04; plaza.receiveShadow = true; g.add(plaza);
   for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; g.add(box(1.2, 0.12, 0.6, stone, Math.cos(a) * 20, 0.1, Math.sin(a) * 20)).children; }
-  const road = box(7, 0.08, 40, mat(0x302830), 0, 0.04, -32, false); g.add(road);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(7, 40), texMat(0x4a3e46, 0x241a20, 'cobble', 1)); road.material.map.repeat.set(2, 11); road.rotation.x = -Math.PI / 2; road.position.set(0, 0.03, -32); road.receiveShadow = true; g.add(road);
 
   // Torre do Eclipse
   const tw = new THREE.Group(); tw.position.set(0, 0, -62);
@@ -149,7 +211,7 @@ export function buildHub(scene, save) {
   for (const [x, h] of [[-26, 40], [-10, 55], [8, 45], [24, 38]]) { cs.add(box(7, h, 7, dark, x, h / 2, 0)); const c = new THREE.Mesh(new THREE.ConeGeometry(5.5, 12, 4), dark); c.position.set(x, h + 6, 0); cs.add(c); cs.add(box(1, 2, 0.2, glow(0xff6a4a), x, h * 0.7, 3.6, false)); }
   g.add(cs);
 
-  return { env, group: g, colliders, interact, bounds: { type: 'box', half: 58 }, spawn: { x: 0, z: 14 }, anim: (t) => { crystal.rotation.y = t; crystal.position.y = 2.6 + Math.sin(t * 2) * 0.25; beacon.material.emissiveIntensity = 1 + Math.sin(t * 2) * 0.6; portals.forEach((p, i) => { p.rotation.z = t * 0.5 + i; }); } };
+  return { env, group: g, colliders, interact, bounds: { type: 'box', half: 58 }, spawn: { x: 0, z: 14 }, anim: (t) => { lights.forEach((l, i) => { l.intensity = 16 + Math.sin(t * 9 + i * 2) * 2 + Math.sin(t * 23 + i) * 1.5; }); crystal.rotation.y = t; crystal.position.y = 2.6 + Math.sin(t * 2) * 0.25; beacon.material.emissiveIntensity = 1 + Math.sin(t * 2) * 0.6; portals.forEach((p, i) => { p.rotation.z = t * 0.5 + i; }); } };
 }
 
 /* ---------------- ARENA ---------------- */
@@ -159,7 +221,8 @@ export function buildArena(scene, theme, opts = {}) {
   const g = new THREE.Group(); scene.add(g);
   const R = opts.radius || 24;
   const gm = mat(th.ground), wm = mat(th.wall);
-  const floor = cyl(R + 2, R + 2, 1, 48, gm, 0, -0.5, 0); g.add(floor);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(R + 2, 56), texMat(new THREE.Color(th.ground).multiplyScalar(1.5).getHex(), new THREE.Color(th.ground).multiplyScalar(0.6).getHex(), theme === 'forest' || theme === 'cave' ? 'cobble' : 'slab', 10));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; g.add(floor); void gm;
   for (let i = 0; i < 6; i++) { const ring = new THREE.Mesh(new THREE.RingGeometry(4 + i * 3.6, 4.15 + i * 3.6, 48), mat(th.wall)); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; g.add(ring); }
   const N = 18;
   for (let i = 0; i < N; i++) {
@@ -187,7 +250,7 @@ export function buildArena(scene, theme, opts = {}) {
   }
   const colliders = (theme === 'crypt' || theme === 'forest' || theme === 'castle' || theme === 'tower') ? deco.map(o => ({ x: o.position.x, z: o.position.z, r: theme === 'forest' ? 0.7 : 0.8 })) : [];
   if (opts.title) { const l = label(opts.title, '#f6e7d4', 1.2); l.position.set(0, 7, -R + 2); g.add(l); }
-  return { env, group: g, colliders, interact: [], bounds: { type: 'circle', r: R }, spawn: { x: 0, z: R - 5 }, anim: (t) => { if (theme === 'abyss') deco.forEach((d, i) => { d.position.y += Math.sin(t + i) * 0.005; d.rotation.y += 0.003; }); } };
+  return { env, group: g, colliders, interact: [], bounds: { type: 'circle', r: R }, spawn: { x: 0, z: R - 5 }, anim: (t) => { pl.intensity = 38 + Math.sin(t * 7) * 3 + Math.sin(t * 19) * 2; if (theme === 'abyss') deco.forEach((d, i) => { d.position.y += Math.sin(t + i) * 0.005; d.rotation.y += 0.003; }); } };
 }
 
 /* Portal de saída / próximo andar dentro da arena */
